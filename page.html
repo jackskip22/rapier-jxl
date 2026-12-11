@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SnapDOM capture</title>
+<!--IMPORTMAP-->
+<style>
+  body { margin: 24px; background: #eef1f4; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  #target { position: relative; width: 400px; height: 260px; background: #fff; overflow: hidden; }
+  .marker { position: absolute; width: 12px; height: 12px; }
+  #tl { left: 0; top: 0; background: rgb(230, 20, 20); }
+  #tr { right: 0; top: 0; background: rgb(20, 200, 20); }
+  #bl { left: 0; bottom: 0; background: rgb(20, 40, 230); }
+  #br { right: 0; bottom: 0; background: rgb(220, 20, 220); }
+  #photo { position: absolute; left: 20px; top: 40px; width: 180px; height: 120px; }
+  #heading { position: absolute; left: 220px; top: 34px; margin: 0; font-size: 22px; color: #1d2330; text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.45); }
+  #words { position: absolute; left: 220px; top: 78px; width: 160px; margin: 0; font-size: 14px; line-height: 19px; color: #283040; }
+  #card { position: absolute; left: 40px; top: 184px; width: 200px; height: 44px; border-radius: 8px; background: #fff; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35); }
+  #cardWords { position: absolute; left: 14px; top: 13px; margin: 0; font-size: 15px; color: #3a2a10; }
+</style>
+</head>
+<body>
+<div id="target">
+  <div class="marker" id="tl"></div><div class="marker" id="tr"></div><div class="marker" id="bl"></div><div class="marker" id="br"></div>
+  <img id="photo" alt="" src="/photo.jpg">
+  <h1 id="heading">Corner markers</h1>
+  <p id="words">Text beside a photo stays sharp in every capture.</p>
+  <div id="card"><p id="cardWords">Shadowed card</p></div>
+</div>
+<script type="module" src="/page.mjs"></script>
+</body>
+</html>

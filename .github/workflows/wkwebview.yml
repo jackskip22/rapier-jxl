@@ -1,0 +1,51 @@
+# SnapDOM with the JPEG XL plug-in in a WKWebView app on a Mac, beside Safari. Results go to ci/wkwebview-results.
+name: wkwebview-check
+on:
+  push:
+    branches: [ci/wkwebview]
+permissions:
+  contents: write
+concurrency:
+  group: rapier-jxl-ci-wkwebview
+  cancel-in-progress: false
+jobs:
+  wkwebview:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Versions
+        run: |
+          sw_vers
+          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' /Applications/Safari.app/Contents/Info.plist
+          node --version
+          swiftc --version
+      - name: SnapDOM 3.10.0, SnapDOM main and jpegxl 8.5.0
+        run: |
+          mkdir -p inputs/release inputs/main inputs/jpegxl
+          (cd inputs && npm pack @zumer/snapdom@3.10.0 jpegxl@8.5.0 --silent)
+          shasum -a 256 -c inputs.sha256
+          tar -xzf inputs/zumer-snapdom-3.10.0.tgz -C inputs/release --strip-components 1
+          tar -xzf inputs/jpegxl-8.5.0.tgz -C inputs/jpegxl --strip-components 1
+          curl -fsSL "https://codeload.github.com/zumerlab/snapdom/tar.gz/$(cat snapdom-main.txt)" | tar -xz -C inputs/main --strip-components 1
+          test -f inputs/release/dist/snapdom.mjs && test -f inputs/main/src/index.js && test -f inputs/jpegxl/examples/snapdom/jxl.js
+      - name: WKWebView app
+        run: swiftc -O host/main.swift -o wkhost -framework Cocoa -framework WebKit
+      - name: Safari WebDriver
+        run: sudo /usr/bin/safaridriver --enable
+      - name: Captures
+        run: SNAPDOM_RELEASE=$PWD/inputs/release SNAPDOM_MAIN=$PWD/inputs/main JPEGXL=$PWD/inputs/jpegxl bash run.sh "$PWD/wkhost"
+      - name: Results to ci/wkwebview-results
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results out
+          cp -R results out/
+          cd out
+          echo "run ${{ github.run_id }} on ${{ github.sha }}" > RUN.txt
+          git init -q && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Results of run ${{ github.run_id }}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:refs/heads/ci/wkwebview-results
