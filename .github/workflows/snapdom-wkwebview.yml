@@ -35,29 +35,38 @@ jobs:
             SNAPDOM_PLUGIN=$PWD/plugin/$arm.js node --test test/safari-ua.test.mjs 2>&1 | tee -a results/unit-test.log | grep -E "^(not ok|ok)|^# (pass|fail)"
           done
           true
-      - name: SnapDOM 3.10.0, its main branch and jpegxl 8.5.0
+      - name: jpegxl 8.5.0
         run: |
-          mkdir -p inputs/release inputs/jpegxl
-          (cd inputs && npm pack @zumer/snapdom@3.10.0 jpegxl@8.5.0 --silent)
+          mkdir -p inputs/jpegxl
+          (cd inputs && npm pack jpegxl@8.5.0 --silent)
           shasum -a 256 -c inputs.sha256
-          tar -xzf inputs/zumer-snapdom-3.10.0.tgz -C inputs/release --strip-components 1
           tar -xzf inputs/jpegxl-8.5.0.tgz -C inputs/jpegxl --strip-components 1
-          test -f inputs/release/dist/snapdom.mjs && test -f inputs/jpegxl/dist/capture-complete.browser.mjs
+          test -f inputs/jpegxl/dist/capture-complete.browser.mjs
+      - name: SnapDOM 3.10 as on its main branch, with the WKWebView fix (542f2b6), built
+        run: |
           git init -q main-src
-          (cd main-src && git fetch -q --depth 1 https://github.com/zumerlab/snapdom "$(cat ../snapdom-main.txt)" && git checkout -q FETCH_HEAD && git log -1 --format='SnapDOM main %h %s' | tee ../results/snapdom-main.txt)
+          cd main-src
+          git fetch -q --depth 1 https://github.com/zumerlab/snapdom "$(cat ../snapdom-main.txt)"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='SnapDOM %h %s' | tee ../results/snapdom-main.txt
+          git merge-base --is-ancestor 542f2b644e62595096d133f304b03e62815b2028 HEAD 2>/dev/null && echo "542f2b6 is in this tree" | tee -a ../results/snapdom-main.txt || git log --oneline -30 | grep -q 542f2b6 && echo "542f2b6 is in this tree" | tee -a ../results/snapdom-main.txt || true
+          grep -c "isDesktopWebKitShell" src/utils/browser.js | sed 's/^/isDesktopWebKitShell lines: /' | tee -a ../results/snapdom-main.txt
+          npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+          npm run compile > ../results/compile.log 2>&1
+          test -f dist/snapdom.mjs
+          grep -c "chromium|crios|edg" dist/snapdom.mjs | sed 's/^/built clause matches: /' | tee -a ../results/snapdom-main.txt
       - name: Playwright WebKit
         run: |
           npm install --no-audit --no-fund --no-save playwright@1.55.1
           npx playwright install webkit
       - name: Captures
-        run: SNAPDOM=$PWD/inputs/release JPEGXL=$PWD/inputs/jpegxl bash run.sh
+        run: SNAPDOM=$PWD/main-src JPEGXL=$PWD/inputs/jpegxl bash run.sh
       - name: SnapDOM's own JPEG XL plug-in tests
         if: always()
         continue-on-error: true
         working-directory: main-src
         run: |
           set -o pipefail
-          npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
           npx playwright install webkit
           bash ../tests.sh . ../inputs/jpegxl ../results/tests 2>&1 | tee ../results/plugin-tests.txt
       - name: Results to ci/snapdom-wkwebview-results

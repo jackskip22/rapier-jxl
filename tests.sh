@@ -25,7 +25,7 @@ for arm in released before after; do
   for ua in safari wkwebview; do
     config=vitest.config.js; [ $ua = wkwebview ] && config=vitest.wkwebview.config.js
     log="$out/plugin-tests-$arm-$ua.log"
-    BROWSER=webkit timeout 1200 npx vitest run $files --config "$config" --browser.headless --reporter=verbose > "$log" 2>&1
+    BROWSER=webkit npx vitest run $files --config "$config" --browser.headless --reporter=verbose > "$log" 2>&1
     echo "exit $?" >> "$log"
     summary=$(sed 's/\x1b\[[0-9;]*m//g' "$log" | grep -E "^ *(Test Files|Tests) " | tr -s ' ' | tr '\n' ' ')
     echo "$arm / $ua: $summary"

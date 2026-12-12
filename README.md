@@ -5,7 +5,7 @@ A WKWebView app on a Mac (Tauri and other native shells) sends a user agent with
 Each push runs on a macOS runner:
 
 - `test/safari-ua.test.mjs` asks both files `safari()` for six user agents (WKWebView, Safari, Chrome, Edge, Android WebView, Firefox).
-- `page.html` and `page.mjs` capture a 400 by 260 box with a marker in each corner, a photo, text and shadows, with SnapDOM 3.10.0 and the JPEG XL plug-in. Four cases: ordinary, `width: 300`, `width` and `height` both 300, and `clip`. The decoded file is compared with SnapDOM's own canvas.
+- `page.html` and `page.mjs` capture a 400 by 260 box with a marker in each corner, a photo, text and shadows, with SnapDOM 3.10 as on its main branch (it has the WKWebView fix, the npm 3.10.0 package does not) and the JPEG XL plug-in. Four cases: ordinary, `width: 300`, `width` and `height` both 300, and `clip`. The decoded file is compared with SnapDOM's own canvas.
 - `drive.mjs` runs every case in Playwright's WebKit at device pixel ratios 2 and 1, once with the WKWebView user agent and once with WebKit's own Safari user agent as the reference, with each file.
 - `tests.sh` runs SnapDOM's own plug-in tests (`__tests__/plugin.jxl*`) in WebKit with the plug-in as SnapDOM ships it and with each file, under both user agents.
 
