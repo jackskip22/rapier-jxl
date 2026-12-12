@@ -1,0 +1,6 @@
+released / safari:  Test Files 1 failed | 2 passed (3)  Tests 1 failed | 116 passed (117) 
+released / wkwebview:  Test Files 2 failed | 1 passed (3)  Tests 3 failed | 114 passed (117) 
+before / safari:  Test Files 2 failed | 1 passed (3)  Tests 5 failed | 112 passed (117) 
+before / wkwebview:  Test Files 2 failed | 1 passed (3)  Tests 7 failed | 110 passed (117) 
+after / safari:  Test Files 2 failed | 1 passed (3)  Tests 5 failed | 112 passed (117) 
+after / wkwebview:  Test Files 2 failed | 1 passed (3)  Tests 5 failed | 112 passed (117) 

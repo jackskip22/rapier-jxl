@@ -1,0 +1,155 @@
+
+ RUN  v4.1.12 /Users/runner/work/rapier-jxl/rapier-jxl/main-src
+
+[ensure-fresh-dist] packages/vector/dist/ is stale — rebuilding before tests
+
+  packages/vector/dist/snapdom-vector.mjs  410.2kb
+
+⚡ Done in 64ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > is a pure plugin with JPEG XL exports 9ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > the upload module needs its explicit codec; an unknown module is refused 3004ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: loading > a plugin with your codec loads no door; jxl() starts loading its own door, and nothing else loads 3882ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: loading > an alternate module needs its explicit codec and loads no other door 111ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: what reaches the encoder > pageRects' rectangles and its complete-text marker reach the encoder 48ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: what reaches the encoder > complete text with no text: empty exactRects reach the encoder with the marker 53ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: what reaches the encoder > Safari's two measurements are complete only when both are 125ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: what reaches the encoder > a failed measurement rejects the JPEG XL export with its reason; other exports still work 93ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: what reaches the encoder > prepare only warms the encoder: a prepare that fails leaves the export to capture 102ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > toBlob({ format: "jxl" }) gives a JPEG XL file; other formats stay SnapDOM's 1592ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > keeps the text rectangles on the text when an outer shadow moves the content 82ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: resources > plugins with different efforts share the module for the page 142ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: resources > an effort outside 1 to 9 is refused by the encoder, and the plugin's canvas is emptied 90ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > keeps the text rectangles on the text inside a clip window 237ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: resources > a failed encode empties the plugin's canvas and keeps the app's 295ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: resources > an abort while encoding empties the plugin's canvas 78ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: resources > a draw that ends after the abort still empties its canvas 79ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: resources > an export crop of a large capture encodes the crop's window 61ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > measures an unchanged repeat capture the same way 424ms
+ ✓ |webkit| __tests__/plugin.jxl.lifecycle.test.js > jxl plugin: resources > toJxl() revokes every object URL it makes 255ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > quality 1 is exact 155ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > a quality outside 0 to 1 is ignored and the default 0.92 is used, as toWebp's canvas.toBlob ignores it 473ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > toJxl() returns an image at the capture's size 152ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > an export effort above the preset finds the edges measured with the page 274ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > efforts 6-9 need no JPEG XL decoder 545ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin > an aborted export rejects with the signal's reason 17ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > plain card 145ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > outer shadow, left and top 77ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > outer shadow, right and bottom 54ms
+ ✓ |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > text over a photo: the encoder gets the page without its text, and every text sample comes back exact 1356ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > outer shadow, all sides 116ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > outer shadow, blurred 163ms
+ ✓ |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > text over a photo, dpr 2: every text sample comes back exact 391ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > rotated root, outerTransforms true 490ms
+ ✓ |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > text over a photo, scale 1.5: every text sample comes back exact 366ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > scaled root, outerTransforms true 162ms
+ ✓ |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > text over a photo, a crop: every text sample comes back exact 275ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > skewed root, outerTransforms true 315ms
+ ✓ |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > text over a photo, a larger export that restores the photo's original: every text sample comes back exact 392ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > rotated about a corner root, outerTransforms true 383ms
+ ✓ |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > gradient text over a photo: every text sample comes back exact 196ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > translated root, outerTransforms true 126ms
+ ✓ |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > white text on a white box over a photo: every text sample comes back exact 186ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > rotated root, outerTransforms false 133ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > scaled root, outerTransforms false 139ms
+ × |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > text over a photo on a page with a box-shadow: every text sample comes back exact 319ms
+   → text samples wrong: expected 6 to be +0 // Object.is equality
+ ✓ |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > text beside a photo: the page is drawn once 143ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > skewed root, outerTransforms false 327ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > rotated about a corner root, outerTransforms false 115ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > translated root, outerTransforms false 76ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > root with the individual rotate and scale properties 155ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > inside a scaled ancestor 117ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > clip window inside the card 98ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > clip window at the card's edge 141ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > clip window on a rotated root 219ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > capture scale 0.5 273ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > export scale 0.5 269ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > capture scale 2 89ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > export scale 2 104ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > capture width 81ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > export width 100ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > capture height 89ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > export height 86ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > capture width and height 76ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > export width and height 98ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > dpr 1 96ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > dpr 2 97ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > dpr 3 122ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > capture width and height, drawn the Safari way (stretched, not fitted) 88ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > a clip window in Safari also protects the text where WebKit draws it 75ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > an export crop off the origin is a window, never a downscale: one encode, the text on its rectangles 26ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > an export crop at the origin exports 122ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: text rectangles stay on the text > an explicit small width (below 1:1) 266ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > captures document.documentElement with no collapsing margin 71ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > captures document.documentElement with a collapsing first margin 70ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > captures document.documentElement with body margin 8px 52ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > captures document.documentElement and document.body 118ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > backgroundColor null and set 202ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > webfonts 280ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > images: <img> and CSS backgrounds are photos 145ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > a same-origin <iframe> stays exact 160ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > engine html-in-canvas 97ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > a recapture after the page changed follows the new text 288ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > a delayed export from an older result uses the page as it was captured 188ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > two results export at once 199ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > a globally registered plugin 113ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > two instances with different modules 335ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > uses the encoder module's configured helpers 1555ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > aborting while drawing and while encoding keeps the reason 38ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > onProgress rises to 1 and onEncoded runs once, at 1:1 and below it 1161ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > download names the file; a name with its own extension is kept, as SnapDOM's WebP download keeps card.png 475ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > other toBlob formats stay SnapDOM's 133ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: SnapDOM features > a page past the canvas limit is drawn smaller and keeps its text exact 31ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: cancellation and saving > an encoder that finishes after the abort loses to it, and nothing is saved 289ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: cancellation and saving > a download whose anchor fails rejects and still revokes its URL 1392ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: cancellation and saving > on iOS a refused share rejects; closing the sheet does not 389ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: what the page clips and leaves out > a shadow entering an overflow box from text clipped out of it is covered 100ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: what the page clips and leaves out > nothing for what SnapDOM leaves out: exclude, data-capture="exclude", filter and unslotted children 183ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: what the page clips and leaves out > SVG <image> is a photo; background-clip: text is not 147ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: what the page clips and leaves out > text and borders scrolled out of an overflow box stay out; an absolute child escapes a static one 239ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > list markers: right to left, vertical, display list-item and a custom ::marker 140ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > a positioned ::after badge outside its host 104ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > a fixed ::after whose containing block is a transformed host 124ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > an absolute ::after whose containing block is a transformed host 112ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > a positioned ::after under a scaled host is placed at the drawn scale 93ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > :host::before in a shadow root 106ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > a ::first-letter drop cap is covered, and its shadow makes the line not solid text 116ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > checkbox, radio, range, color, meter and progress stay exact 350ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: generated text and controls > <audio controls> stays exact 226ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: repeat captures > equal options give one plugin, so an unchanged repeat with an inline jxl() reuses SnapDOM's result 63ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: export options > a beforeExport plugin's options win, and a direct export call reads its own 262ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: export options > type: "jxl" works as format does 132ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: export options > a format a beforeExport plugin chooses wins over type: "jxl" 151ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: export options > toJxl() keeps the drawn canvas's CSS size at a fractional dpr 204ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: export options > a canvas the app passes is drawn on and kept 215ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: export options > a canvas the app passes is kept when the encoder fails 44ms
+ ✓ |webkit| __tests__/plugin.jxl.test.js > jxl plugin: export options > where JPEG XL does not show, toJxl() shows the decoded pixels, or the exact canvas, and frees its canvases 115ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |webkit| __tests__/plugin.jxl.textOverPhoto.test.js > text over a photo on a page with a box-shadow: every text sample comes back exact
+AssertionError: text samples wrong: expected 6 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 6[39m
+
+ ❯ textExact __tests__/plugin.jxl.textOverPhoto.test.js:67:43
+     65|   }
+     66|   expect(text, 'text samples').toBeGreaterThan(50)
+     67|   expect(wrong, 'text samples wrong').toBe(0)
+       |                                           ^
+     68|   expect(outside, 'samples changed outside the released text').toBe(0)
+     69|   return call
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 116 passed (117)
+   Start at  03:06:34
+   Duration  28.23s (transform 0ms, setup 0ms, import 1.94s, tests 32.72s, environment 0ms)
+
+exit 1

@@ -1,0 +1,125 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+  "devicePixelRatio": 1,
+  "arm": "after",
+  "case": "plain",
+  "pluginSaysSafari": true,
+  "want": [
+    400,
+    260
+  ],
+  "canvas": [
+    400,
+    260
+  ],
+  "decoded": [
+    400,
+    260
+  ],
+  "bytes": 15535,
+  "markers": {
+    "canvas": {
+      "topLeft": {
+        "got": [
+          230,
+          20,
+          20
+        ],
+        "ok": true
+      },
+      "topRight": {
+        "got": [
+          20,
+          200,
+          20
+        ],
+        "ok": true
+      },
+      "bottomLeft": {
+        "got": [
+          20,
+          40,
+          230
+        ],
+        "ok": true
+      },
+      "bottomRight": {
+        "got": [
+          220,
+          20,
+          220
+        ],
+        "ok": true
+      }
+    },
+    "decoded": {
+      "topLeft": {
+        "got": [
+          230,
+          20,
+          20
+        ],
+        "ok": true
+      },
+      "topRight": {
+        "got": [
+          20,
+          200,
+          20
+        ],
+        "ok": true
+      },
+      "bottomLeft": {
+        "got": [
+          20,
+          40,
+          230
+        ],
+        "ok": true
+      },
+      "bottomRight": {
+        "got": [
+          220,
+          20,
+          220
+        ],
+        "ok": true
+      }
+    }
+  },
+  "text": {
+    "heading": {
+      "count": 0,
+      "max": 0,
+      "total": 4160
+    },
+    "paragraph": {
+      "count": 0,
+      "max": 0,
+      "total": 9120
+    },
+    "card": {
+      "count": 0,
+      "max": 0,
+      "total": 1926
+    }
+  },
+  "shadow": {
+    "canvas": 48,
+    "decoded": 48,
+    "heading": {
+      "count": 0,
+      "max": 0,
+      "total": 5712
+    }
+  },
+  "photo": {
+    "count": 19038,
+    "max": 11,
+    "total": 21600,
+    "shade": 143.5,
+    "canvasShade": 143.5
+  },
+  "id": "wkwebview-after-ratio1-plain",
+  "console": []
+}

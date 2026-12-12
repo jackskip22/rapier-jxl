@@ -1,0 +1,125 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+  "devicePixelRatio": 1,
+  "arm": "after",
+  "case": "wh",
+  "pluginSaysSafari": true,
+  "want": [
+    300,
+    300
+  ],
+  "canvas": [
+    300,
+    300
+  ],
+  "decoded": [
+    300,
+    300
+  ],
+  "bytes": 22906,
+  "markers": {
+    "canvas": {
+      "topLeft": {
+        "got": [
+          230,
+          20,
+          20
+        ],
+        "ok": true
+      },
+      "topRight": {
+        "got": [
+          20,
+          200,
+          20
+        ],
+        "ok": true
+      },
+      "bottomLeft": {
+        "got": [
+          20,
+          40,
+          230
+        ],
+        "ok": true
+      },
+      "bottomRight": {
+        "got": [
+          220,
+          20,
+          220
+        ],
+        "ok": true
+      }
+    },
+    "decoded": {
+      "topLeft": {
+        "got": [
+          230,
+          20,
+          20
+        ],
+        "ok": true
+      },
+      "topRight": {
+        "got": [
+          20,
+          200,
+          20
+        ],
+        "ok": true
+      },
+      "bottomLeft": {
+        "got": [
+          20,
+          40,
+          230
+        ],
+        "ok": true
+      },
+      "bottomRight": {
+        "got": [
+          220,
+          20,
+          220
+        ],
+        "ok": true
+      }
+    }
+  },
+  "text": {
+    "heading": {
+      "count": 0,
+      "max": 0,
+      "total": 3720
+    },
+    "paragraph": {
+      "count": 0,
+      "max": 0,
+      "total": 8040
+    },
+    "card": {
+      "count": 0,
+      "max": 0,
+      "total": 1782
+    }
+  },
+  "shadow": {
+    "canvas": 42.9,
+    "decoded": 42.9,
+    "heading": {
+      "count": 0,
+      "max": 0,
+      "total": 5040
+    }
+  },
+  "photo": {
+    "count": 17074,
+    "max": 13,
+    "total": 18765,
+    "shade": 142.6,
+    "canvasShade": 142.6
+  },
+  "id": "safari-after-ratio1-wh",
+  "console": []
+}

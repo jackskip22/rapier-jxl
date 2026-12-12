@@ -1,0 +1,4 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+v22.23.5

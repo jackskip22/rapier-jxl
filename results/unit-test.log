@@ -1,0 +1,112 @@
+=== before
+TAP version 13
+# Subtest: safari() is true for macOS WKWebView
+not ok 1 - safari() is true for macOS WKWebView
+  ---
+  duration_ms: 1.132417
+  type: 'test'
+  location: '/Users/runner/work/rapier-jxl/rapier-jxl/test/safari-ua.test.mjs:23:50'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/runner/work/rapier-jxl/rapier-jxl/test/safari-ua.test.mjs:23:107)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: safari() is true for macOS Safari
+ok 2 - safari() is true for macOS Safari
+  ---
+  duration_ms: 0.660833
+  type: 'test'
+  ...
+# Subtest: safari() is false for Chrome on macOS
+ok 3 - safari() is false for Chrome on macOS
+  ---
+  duration_ms: 0.188083
+  type: 'test'
+  ...
+# Subtest: safari() is false for Edge
+ok 4 - safari() is false for Edge
+  ---
+  duration_ms: 0.062208
+  type: 'test'
+  ...
+# Subtest: safari() is false for Android WebView
+ok 5 - safari() is false for Android WebView
+  ---
+  duration_ms: 0.331875
+  type: 'test'
+  ...
+# Subtest: safari() is false for Firefox
+ok 6 - safari() is false for Firefox
+  ---
+  duration_ms: 0.062958
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58.942834
+=== after
+TAP version 13
+# Subtest: safari() is true for macOS WKWebView
+ok 1 - safari() is true for macOS WKWebView
+  ---
+  duration_ms: 0.682375
+  type: 'test'
+  ...
+# Subtest: safari() is true for macOS Safari
+ok 2 - safari() is true for macOS Safari
+  ---
+  duration_ms: 0.804042
+  type: 'test'
+  ...
+# Subtest: safari() is false for Chrome on macOS
+ok 3 - safari() is false for Chrome on macOS
+  ---
+  duration_ms: 0.203875
+  type: 'test'
+  ...
+# Subtest: safari() is false for Edge
+ok 4 - safari() is false for Edge
+  ---
+  duration_ms: 0.063167
+  type: 'test'
+  ...
+# Subtest: safari() is false for Android WebView
+ok 5 - safari() is false for Android WebView
+  ---
+  duration_ms: 0.09425
+  type: 'test'
+  ...
+# Subtest: safari() is false for Firefox
+ok 6 - safari() is false for Firefox
+  ---
+  duration_ms: 0.049708
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51.988667

@@ -1,0 +1,12 @@
+
+> @zumer/snapdom@3.10.0 compile
+> node esbuild.config.mjs
+
+
+  dist/snapdom.mjs  347.0kb
+
+⚡ Done in 49ms
+
+  dist/snapdom.js  346.9kb
+
+⚡ Done in 50ms
