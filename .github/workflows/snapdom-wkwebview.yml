@@ -1,0 +1,74 @@
+# SnapDOM 3.10 with the JPEG XL plug-in under the user agent of a macOS WKWebView, in Playwright's WebKit, before and after the fix.
+# Results go to ci/snapdom-wkwebview-results.
+name: snapdom-wkwebview
+on:
+  push:
+    branches: [ci/snapdom-wkwebview]
+permissions:
+  contents: write
+concurrency:
+  group: rapier-jxl-ci-snapdom-wkwebview
+  cancel-in-progress: false
+jobs:
+  proof:
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      NO_COLOR: '1'
+      FORCE_COLOR: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Versions
+        run: |
+          mkdir -p results
+          { sw_vers; node --version; } | tee results/versions.txt
+      - name: Unit test of safari() on the plug-in before and after the fix
+        run: |
+          mkdir -p results
+          for arm in before after; do
+            echo "=== $arm" | tee -a results/unit-test.log
+            SNAPDOM_PLUGIN=$PWD/plugin/$arm.js node --test test/safari-ua.test.mjs 2>&1 | tee -a results/unit-test.log | grep -E "^(not ok|ok)|^# (pass|fail)"
+          done
+          true
+      - name: SnapDOM 3.10.0, its main branch and jpegxl 8.5.0
+        run: |
+          mkdir -p inputs/release inputs/jpegxl
+          (cd inputs && npm pack @zumer/snapdom@3.10.0 jpegxl@8.5.0 --silent)
+          shasum -a 256 -c inputs.sha256
+          tar -xzf inputs/zumer-snapdom-3.10.0.tgz -C inputs/release --strip-components 1
+          tar -xzf inputs/jpegxl-8.5.0.tgz -C inputs/jpegxl --strip-components 1
+          test -f inputs/release/dist/snapdom.mjs && test -f inputs/jpegxl/dist/capture-complete.browser.mjs
+          git init -q main-src
+          (cd main-src && git fetch -q --depth 1 https://github.com/zumerlab/snapdom "$(cat ../snapdom-main.txt)" && git checkout -q FETCH_HEAD && git log -1 --format='SnapDOM main %h %s' | tee ../results/snapdom-main.txt)
+      - name: Playwright WebKit
+        run: |
+          npm install --no-audit --no-fund --no-save playwright@1.55.1
+          npx playwright install webkit
+      - name: Captures
+        run: SNAPDOM=$PWD/inputs/release JPEGXL=$PWD/inputs/jpegxl bash run.sh
+      - name: SnapDOM's own JPEG XL plug-in tests
+        if: always()
+        continue-on-error: true
+        working-directory: main-src
+        run: |
+          set -o pipefail
+          npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+          npx playwright install webkit
+          bash ../tests.sh . ../inputs/jpegxl ../results/tests 2>&1 | tee ../results/plugin-tests.txt
+      - name: Results to ci/snapdom-wkwebview-results
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          cp -R results out/
+          cd out
+          echo "run ${{ github.run_id }} on ${{ github.sha }}" > RUN.txt
+          git init -q && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Results of run ${{ github.run_id }}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:refs/heads/ci/snapdom-wkwebview-results
