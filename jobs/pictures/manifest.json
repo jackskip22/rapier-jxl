@@ -1,0 +1,63 @@
+{
+  "version": "9.1.0",
+  "pictures": [
+    {
+      "id": "screenshot",
+      "file": "screenshot-mdn.png",
+      "kind": "png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "82cffc076e2219801170d63799974f5e5dfc56096a838ef492305560fc9affa6",
+      "rgbaSha256": "9592f20763f9d63414ed0141fab50e74f623b7417c8eb0d9d4005704411b6379",
+      "source": "Canvas API page of MDN Web Docs, captured in Chrome 155",
+      "sourceURL": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API",
+      "author": "Mozilla Contributors",
+      "license": "CC BY-SA 2.5",
+      "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5/"
+    },
+    {
+      "id": "photo",
+      "file": "photo-kodim23.png",
+      "kind": "png",
+      "width": 768,
+      "height": 512,
+      "sha256": "090880a1dbce96bb7d1db3f583fb830e98ef4de67542cbad2185a1111e04e928",
+      "rgbaSha256": "c3b1252504d7aaf3c6b6b12bc037aefae380ec4574b565fb84ce6d99e9158b36",
+      "source": "Kodak Lossless True Color Image Suite, kodim23",
+      "sourceURL": "https://r0k.us/graphics/kodak/",
+      "author": "Eastman Kodak",
+      "license": "Released by Eastman Kodak for unrestricted use",
+      "licenseURL": "https://r0k.us/graphics/kodak/"
+    },
+    {
+      "id": "camera",
+      "file": "camera-iphone16.jpg",
+      "kind": "jpeg",
+      "width": 4032,
+      "height": 3024,
+      "sha256": "7166b35f92c1168221cf0211fa755c9495d1883a50b5d7dab8b6bd758da2c5af",
+      "source": "Juvenile Atlantic Ghost Crab along the beach in Kitty Hawk, North Carolina; iPhone 16 original",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:2026-09-10_0953_Juvenile_Atlantic_Ghost_Crab_along_the_beach_in_Kitty_Hawk,_North_Carolina.jpg",
+      "author": "TheDetroitGeographer",
+      "license": "CC0 1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  ],
+  "expected": {
+    "screenshot-exact-e1": "1dea4f8888f6296ff0ef07eee94b7515ef8731d5eed51caa891d505829cac582",
+    "screenshot-exact-e3": "1dea4f8888f6296ff0ef07eee94b7515ef8731d5eed51caa891d505829cac582",
+    "screenshot-exact-e7": "f651c3685530dfbf9e68695ca6ba9479731db651ab8c3fa47b7b655de9750369",
+    "screenshot-lossy-e1": "1dea4f8888f6296ff0ef07eee94b7515ef8731d5eed51caa891d505829cac582",
+    "screenshot-lossy-e3": "1dea4f8888f6296ff0ef07eee94b7515ef8731d5eed51caa891d505829cac582",
+    "screenshot-lossy-e7": "f651c3685530dfbf9e68695ca6ba9479731db651ab8c3fa47b7b655de9750369",
+    "photo-exact-e1": "b9811bb065243410011eb7df49a8dfe0b6d9e64ed79a5f0289f5261c4af93315",
+    "photo-exact-e3": "7618cd16bf8dc70dacda68089a5914dc37168024098a858883aca426a4441ac9",
+    "photo-exact-e7": "d8aadaad21e33c59346b59efcf6e9c997481f3b5c441771595cc08d9f083066a",
+    "photo-lossy-e1": "74d4865ae3e3a55cdcabea76b868b4388befb3f65afd5a9da05e52e498ebd043",
+    "photo-lossy-e3": "74d4865ae3e3a55cdcabea76b868b4388befb3f65afd5a9da05e52e498ebd043",
+    "photo-lossy-e7": "2f681cd7f063e60ee6f7735270ffbfb41732683a59fa09ebd006a5f43ffabc41",
+    "camera-recompress-e1": "9ce9d28f2de2968dc40bdf1bcace6e56bde158102b851d0c9fe9576720e21349",
+    "camera-recompress-e3": "d1ae837cdfd9dbabf3ccd560cc42099c350c40774c13cccc794c6a47091f4f3e",
+    "camera-recompress-e7": "fa47f0a7bfff4e119d7d9c92d082d9f54e55084a95211a48f4a7ebf2593343ee"
+  }
+}

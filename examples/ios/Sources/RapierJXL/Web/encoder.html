@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ixfPJsRUXOuBW43LsNElBUOBVIvBiEFF0ywT0kz+xMo='; worker-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:; base-uri 'none'">
+<title>rapier-jxl encoder</title>
+<link rel="icon" href="data:,">
+<script type="module">
+const base = new URL('.', location.href).href;
+const nameOf = url => url.startsWith(base) ? url.slice(base.length).split('?')[0] : url.split('/').pop().split('?')[0];
+const fail = (file, detail) => {
+  if (globalThis.rapierSettled || globalThis.rapierReady) return;
+  globalThis.rapierSettled = true;
+  webkit.messageHandlers.rapier.postMessage(JSON.stringify({
+    type: 'error', id: null, code: 'JXL_BRIDGE',
+    message: `${file} could not load${detail ? `: ${detail}` : '.'}`
+  }));
+};
+addEventListener('error', event => {
+  const src = event.target?.src || event.filename;
+  if (src) fail(nameOf(src) || 'page.mjs', event.message);
+}, true);
+addEventListener('unhandledrejection', event => fail('page.mjs', event.reason?.message || String(event.reason ?? '')));
+import('./page.mjs').catch(error => fail('page.mjs', error?.message || String(error)));
+</script>

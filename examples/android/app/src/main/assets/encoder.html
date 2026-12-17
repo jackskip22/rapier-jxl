@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>rapier-jxl encoder</title>
+<link rel="icon" href="data:,">
+<script type="module">
+const base = new URL('.', location.href).href;
+const nameOf = url => url.startsWith(base) ? url.slice(base.length).split('?')[0] : url.split('/').pop().split('?')[0];
+let connected = false, ready = false, settled = false, earlyError = null, sendStartupError, animationBrowserMod;
+const refusal = (code, message) => Object.assign(new Error(message), {code});
+const loadAnimationBrowser = () => (animationBrowserMod ??= import('./jpegxl/animation.browser.mjs').catch(error => {
+  animationBrowserMod = null;
+  throw refusal('JXL_BRIDGE', `jpegxl/animation.browser.mjs could not load${error?.message ? `: ${error.message}` : '.'}`);
+}));
+const noteError = (file, detail) => {
+  if (ready || settled) return;
+  const message = `${file} could not load${detail ? `: ${detail}` : '.'}`;
+  if (sendStartupError) sendStartupError(message); else earlyError ??= message;
+};
+addEventListener('error', event => {
+  const src = event.target?.src || event.filename;
+  if (src) noteError(nameOf(src) || 'encoder.html', event.message);
+}, true);
+addEventListener('unhandledrejection', event => noteError('encoder.html', event.reason?.message || String(event.reason ?? '')));
+
+addEventListener('message', event => {
+  if (connected || event.data !== 'connect' || event.ports.length !== 1) return;
+  if (event.source && (event.source !== window || event.origin !== location.origin)) return;
+  connected = true;
+  const port = event.ports[0];
+  let worker;
+  const fail = (code, message) => {
+    if (!ready) { if (settled) return; settled = true; }
+    port.postMessage(JSON.stringify({type: 'error', id: null, code, message}));
+  };
+  sendStartupError = message => fail('JXL_BRIDGE', message);
+  if (earlyError) { port.start(); fail('JXL_BRIDGE', earlyError); return; }
+  try {
+    worker = new Worker(new URL('./encoder.mjs', location.href), {type: 'module'});
+    worker.onmessage = ({data}) => {
+      if (!ready && typeof data === 'string') { try { if (JSON.parse(data).type === 'ready') ready = true; } catch {} }
+      port.postMessage(data, data instanceof ArrayBuffer ? [data] : []);
+    };
+    worker.onerror = event => {
+      event.preventDefault();
+      fail(ready ? 'JXL_WORKER' : 'JXL_BRIDGE',
+        ready ? (event.message || 'The encoder worker stopped.') : `encoder.mjs could not load${event.message ? `: ${event.message}` : '.'}`);
+      worker.terminate();
+    };
+    worker.onmessageerror = () => { fail('JXL_WORKER', 'The encoder reply could not be read.'); worker.terminate(); };
+    const say = value => port.postMessage(JSON.stringify(value));
+    let video = null;
+    const animate = async (job, bytes) => {
+      try {
+        const {encode} = await loadAnimationBrowser();
+        const result = await encode(new Blob([bytes], {type: job.mime}), {effort: 3, fidelity: {quality: 80},
+          onProgress: value => say({type: 'progress', id: job.id, stage: 'video', progress: value})});
+        if (!result.bytes) throw refusal(result.reason.code, result.reason.message);
+        const out = result.bytes.slice().buffer;
+        say({type: 'result', id: job.id, byteLength: out.byteLength});
+        port.postMessage(out, [out]);
+      } catch (error) {
+        say({type: 'error', id: job.id, code: /^JXL_[A-Z0-9_]+$/.test(error?.code) ? error.code : 'JXL_MESSAGE', message: error?.message || String(error)});
+      }
+    };
+    port.onmessage = ({data}) => {
+      try {
+        if (video && data instanceof ArrayBuffer) { const job = video; video = null; return animate(job, data); }
+        const job = typeof data === 'string' && !video ? JSON.parse(data) : null;
+        if (job?.type === 'video' && typeof job.id === 'string' && job.id && /^video\//.test(job.mime)) { video = job; return; }
+        worker.postMessage(data, data instanceof ArrayBuffer ? [data] : []);
+      }
+      catch (error) { fail('JXL_WORKER', error.message); }
+    };
+    port.onmessageerror = () => fail('JXL_WORKER', 'The input message could not be read.');
+    port.start();
+    addEventListener('pagehide', () => { worker.terminate(); port.close(); }, {once: true});
+  } catch (error) { fail('JXL_BRIDGE', `encoder.mjs could not load: ${error?.message || error}`); }
+});
+</script>
