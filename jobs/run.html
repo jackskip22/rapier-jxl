@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src https://cdn.jsdelivr.net; img-src blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>rapier-jxl test</title>
+<style>
+  * { box-sizing: border-box }
+  body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #171717; background: #fff; font: 16px/1.5 system-ui, sans-serif }
+  h1 { font-size: 1.5rem } label { display: block; margin: 1rem 0 }
+  input, select, textarea, button { font: inherit; border: 2px solid #555; border-radius: 0; padding: .5rem; background: #fff; color: inherit }
+  input, select, textarea { display: block; width: 100% } button { cursor: pointer; margin: 0 .5rem .5rem 0 }
+  button:disabled { opacity: .5; cursor: default } textarea { min-height: 20rem; font: 12px/1.5 monospace }
+  :focus-visible { outline: 3px solid #075ccc; outline-offset: 2px }
+</style>
+<h1>rapier-jxl test</h1>
+<p>Tests rapier-jxl <span id="version"></span> on this device with fixed real pictures. Downloads the pinned package and pictures, then runs here. It reads no files or screen content and sends no results.</p>
+<form id="form">
+  <label>Test<select id="job"><option value="selftest">Self-test: encode, decode and verify</option><option value="webgpu">WebGPU speed</option></select></label>
+  <label>Browser and full version<input id="browser" required maxlength="160" placeholder="Safari 26.1"></label>
+  <label>Operating system and version<input id="os" required maxlength="160" placeholder="macOS 26.1"></label>
+  <label>Device and graphics card<input id="device" required maxlength="200" placeholder="Device model; GPU if known"></label>
+  <button id="run" type="submit">Run</button><button id="download" type="button" disabled>Download results</button><button id="copy" type="button" disabled>Copy</button>
+</form>
+<p id="progress" role="status">Keep this page in front. Self-test: about 2 minutes on a phone. WebGPU: up to 10 minutes. Run becomes Stop while working.</p>
+<label>Results<textarea id="result" readonly spellcheck="false" aria-label="Results"></textarea></label>
+<p>Attach the results file to your job's issue in the <a href="https://github.com/jackskip22/rapier-jxl/tree/main/jobs" target="_blank" rel="noopener noreferrer">jobs folder</a>, including failures.</p>
+<script>
+const RELEASE = {"version":"9.1.0","modules":{"max":{"bytes":2485357,"sha256":"d6a8ce7167bfc6a33e128f723f746930133f61a319de713dcb06cae9f41ca3dd"},"rapier":{"bytes":1865520,"sha256":"68950127066998d45b66bcd428f5be00ee964294aa44ff9f5a2e4e162ba21872"},"jpeg":{"bytes":739967,"sha256":"f38b5c6d910ccbd50c522f481415e415e0ef22f2d274f1424af9c2f38f362308"},"decode":{"bytes":447102,"sha256":"507a2654dc7021b5c18a5f6f16c1a2df11c0af8d4cfd384835c80be943ef8467"},"verify":{"bytes":307428,"sha256":"0913b7a5fb367e161350c2bad78a96ec916c2a3ca3f66b3fa1f8584dbff44fc0"}},"selftest":{"version":"9.1.0","pictures":[{"id":"screenshot","file":"screenshot-mdn.png","kind":"png","width":1920,"height":1080,"sha256":"82cffc076e2219801170d63799974f5e5dfc56096a838ef492305560fc9affa6","rgbaSha256":"9592f20763f9d63414ed0141fab50e74f623b7417c8eb0d9d4005704411b6379","source":"Canvas API page of MDN Web Docs, captured in Chrome 155","sourceURL":"https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API","author":"Mozilla Contributors","license":"CC BY-SA 2.5","licenseURL":"https://creativecommons.org/licenses/by-sa/2.5/"},{"id":"photo","file":"photo-kodim23.png","kind":"png","width":768,"height":512,"sha256":"090880a1dbce96bb7d1db3f583fb830e98ef4de67542cbad2185a1111e04e928","rgbaSha256":"c3b1252504d7aaf3c6b6b12bc037aefae380ec4574b565fb84ce6d99e9158b36","source":"Kodak Lossless True Color Image Suite, kodim23","sourceURL":"https://r0k.us/graphics/kodak/","author":"Eastman Kodak","license":"Released by Eastman Kodak for unrestricted use","licenseURL":"https://r0k.us/graphics/kodak/"},{"id":"camera","file":"camera-iphone16.jpg","kind":"jpeg","width":4032,"height":3024,"sha256":"7166b35f92c1168221cf0211fa755c9495d1883a50b5d7dab8b6bd758da2c5af","source":"Juvenile Atlantic Ghost Crab along the beach in Kitty Hawk, North Carolina; iPhone 16 original","sourceURL":"https://commons.wikimedia.org/wiki/File:2026-09-10_0953_Juvenile_Atlantic_Ghost_Crab_along_the_beach_in_Kitty_Hawk,_North_Carolina.jpg","author":"TheDetroitGeographer","license":"CC0 1.0","licenseURL":"https://creativecommons.org/publicdomain/zero/1.0/"}],"expected":{"screenshot-exact-e1":"1dea4f8888f6296ff0ef07eee94b7515ef8731d5eed51caa891d505829cac582","screenshot-exact-e3":"1dea4f8888f6296ff0ef07eee94b7515ef8731d5eed51caa891d505829cac582","screenshot-exact-e7":"f651c3685530dfbf9e68695ca6ba9479731db651ab8c3fa47b7b655de9750369","screenshot-lossy-e1":"1dea4f8888f6296ff0ef07eee94b7515ef8731d5eed51caa891d505829cac582","screenshot-lossy-e3":"1dea4f8888f6296ff0ef07eee94b7515ef8731d5eed51caa891d505829cac582","screenshot-lossy-e7":"f651c3685530dfbf9e68695ca6ba9479731db651ab8c3fa47b7b655de9750369","photo-exact-e1":"b9811bb065243410011eb7df49a8dfe0b6d9e64ed79a5f0289f5261c4af93315","photo-exact-e3":"7618cd16bf8dc70dacda68089a5914dc37168024098a858883aca426a4441ac9","photo-exact-e7":"d8aadaad21e33c59346b59efcf6e9c997481f3b5c441771595cc08d9f083066a","photo-lossy-e1":"74d4865ae3e3a55cdcabea76b868b4388befb3f65afd5a9da05e52e498ebd043","photo-lossy-e3":"74d4865ae3e3a55cdcabea76b868b4388befb3f65afd5a9da05e52e498ebd043","photo-lossy-e7":"2f681cd7f063e60ee6f7735270ffbfb41732683a59fa09ebd006a5f43ffabc41","camera-recompress-e1":"9ce9d28f2de2968dc40bdf1bcace6e56bde158102b851d0c9fe9576720e21349","camera-recompress-e3":"d1ae837cdfd9dbabf3ccd560cc42099c350c40774c13cccc794c6a47091f4f3e","camera-recompress-e7":"fa47f0a7bfff4e119d7d9c92d082d9f54e55084a95211a48f4a7ebf2593343ee"}}};
+function selftestCore() {
+
+const hex = buffer => Array.from(new Uint8Array(buffer), n => n.toString(16).padStart(2, '0')).join('');
+const pictureError = message => Object.assign(new Error(`${message}: use unmodified jobs/pictures`), {code: 'JXL_INPUT'});
+const sha256 = async bytes => hex(await crypto.subtle.digest('SHA-256', bytes));
+
+async function readPNG(bytes) {
+  if (bytes.byteLength < 8 || ![137, 80, 78, 71, 13, 10, 26, 10].every((byte, i) => bytes[i] === byte))
+    throw pictureError('picture: not PNG');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), idat = [];
+  let width = 0, height = 0, channels = 0;
+  for (let at = 8; at + 8 <= bytes.length;) {
+    const length = view.getUint32(at), type = String.fromCharCode(...bytes.subarray(at + 4, at + 8)), body = bytes.subarray(at + 8, at + 8 + length);
+    if (type === 'IHDR') {
+      width = view.getUint32(at + 8); height = view.getUint32(at + 12);
+      const depth = body[8], color = body[9];
+      if (depth !== 8 || (color !== 2 && color !== 6) || body[12] !== 0) throw pictureError('picture: RGB8|RGBA8 noninterlaced');
+      channels = color === 6 ? 4 : 3;
+    } else if (type === 'IDAT') idat.push(body);
+    at += 12 + length;
+  }
+  if (!width || !height || !channels || !idat.length) throw pictureError('PNG: header/data missing');
+  let raw;
+  try {
+    const stream = new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'));
+    raw = new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch (cause) { throw Object.assign(pictureError('PNG: decompress failed'), {cause}); }
+  const stride = width * channels;
+  if (raw.length !== (stride + 1) * height) throw pictureError('picture: wrong data length');
+  const data = new Uint8Array(width * height * 4);
+  let previous = new Uint8Array(stride);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    for (let x = 0; x < stride; x++) {
+      const a = x >= channels ? line[x - channels] : 0, b = previous[x], c = x >= channels ? previous[x - channels] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      line[x] = (line[x] + (filter === 1 ? a : filter === 2 ? b : filter === 3 ? (a + b) >> 1
+        : filter === 4 ? (pa <= pb && pa <= pc ? a : pb <= pc ? b : c) : 0)) & 255;
+    }
+    for (let x = 0, o = y * width * 4; x < width; x++, o += 4) {
+      data[o] = line[x * channels]; data[o + 1] = line[x * channels + 1]; data[o + 2] = line[x * channels + 2];
+      data[o + 3] = channels === 4 ? line[x * channels + 3] : 255;
+    }
+    previous = line;
+  }
+  return {data, width, height};
+}
+
+const error = e => ({name: e?.name || 'Error', code: e?.code || null, message: String(e?.message || e)});
+const QUALITY = 90;
+
+function selftestRows(manifest) {
+  const rows = [];
+  for (const picture of manifest.pictures) {
+    if (picture.kind === 'jpeg') {
+      for (const effort of [1, 3, 7]) rows.push({id: `${picture.id}-recompress-e${effort}`, picture: picture.id, operation: 'recompress', effort});
+    } else for (const fidelity of ['exact', 'lossy']) for (const effort of [1, 3, 7])
+      rows.push({id: `${picture.id}-${fidelity}-e${effort}`, picture: picture.id, operation: 'encode', fidelity, effort});
+  }
+  return rows;
+}
+
+async function selftest({modules, manifest, picture, facts = {}, onStep = () => {}, onRow = () => {}, now = () => performance.now()}) {
+  const started = now();
+  const record = {schema: 1, kind: 'rapier-jxl-selftest', version: manifest.version, status: 'running', machine: facts,
+    pictures: [], rows: [], summary: null};
+  const inputs = new Map();
+  for (const item of manifest.pictures) {
+    onStep('Read ' + item.file);
+    const entry = {id: item.id, file: item.file, kind: item.kind};
+    record.pictures.push(entry);
+    try {
+      const bytes = new Uint8Array(await picture(item.file));
+      entry.bytes = bytes.length; entry.sha256 = await sha256(bytes);
+      if (entry.sha256 !== item.sha256) throw pictureError(`${item.file}: sha256 mismatch`);
+      if (item.kind === 'jpeg') inputs.set(item.id, {bytes, sha256: entry.sha256});
+      else {
+        const pixels = await readPNG(bytes);
+        entry.width = pixels.width; entry.height = pixels.height; entry.rgbaSha256 = await sha256(pixels.data);
+        if (entry.rgbaSha256 !== item.rgbaSha256) throw pictureError(`${item.file}: pixel mismatch`);
+        inputs.set(item.id, {bytes, pixels, rgbaSha256: entry.rgbaSha256});
+      }
+    } catch (e) { entry.error = error(e); }
+  }
+  for (const row of selftestRows(manifest)) {
+    onStep(row.id);
+    const input = inputs.get(row.picture), out = {...row, status: 'fail'};
+    record.rows.push(out);
+    if (!input) { out.error = record.pictures.find(p => p.id === row.picture)?.error ??
+      {name: 'Error', code: 'JXL_INPUT', message: 'picture: missing from manifest'};
+      onRow(out); continue; }
+    try {
+      let result, t = now();
+      if (row.operation === 'recompress') result = await modules.recompress(input.bytes, {effort: row.effort});
+      else result = await modules.encode(input.pixels, {fidelity: row.fidelity === 'exact' ? 'exact' : {quality: QUALITY}, effort: row.effort, webgpu: false});
+      out.encodeMs = now() - t;
+      out.bytes = result.bytes.length; out.sha256 = await sha256(result.bytes);
+      const expected = manifest.expected?.[row.id] ?? null;
+      out.expectedSha256 = expected;
+      out.sameBytes = expected === null ? null : out.sha256 === expected;
+      if (row.operation === 'recompress') {
+        t = now();
+        const restored = await modules.restore(result.bytes);
+        out.restoreMs = now() - t;
+        out.restoredSha256 = await sha256(restored.bytes);
+        out.exact = out.restoredSha256 === input.sha256;
+      } else {
+        t = now();
+        const decoded = await modules.decode(result.bytes);
+        out.decodeMs = now() - t;
+        if (decoded.width !== input.pixels.width || decoded.height !== input.pixels.height) throw Object.assign(new Error('selftest: decoded size mismatch'), {code: 'JXL_INTERNAL'});
+        out.decodedSha256 = await sha256(decoded.data);
+        if (row.fidelity === 'exact') out.exact = out.decodedSha256 === input.rgbaSha256;
+        if (row.fidelity === 'exact' && modules.nativeDecode) {
+          t = now();
+          try {
+            const native = await modules.nativeDecode(result.bytes);
+            out.native = native ? {exact: native.width === input.pixels.width && native.height === input.pixels.height
+              && await sha256(native.data) === input.rgbaSha256, ms: now() - t} : {available: false};
+          } catch (e) { out.native = {exact: false, error: error(e)}; }
+        }
+      }
+      t = now();
+      const receipt = await modules.verify(row.operation === 'recompress' ? input.bytes : input.pixels, result);
+      out.verifyMs = now() - t;
+      out.verified = receipt.verified === true;
+      out.verification = {kind: receipt.kind, ...(receipt.metric && {metric: receipt.metric, score: receipt.score}),
+        ...(receipt.floor !== undefined && {floor: receipt.floor})};
+      out.status = out.verified && out.exact !== false && out.sameBytes !== false ? 'pass' : 'fail';
+    } catch (e) {
+      out.error = error(e);
+      if (e?.verification) out.verification = {verified: false, kind: e.verification.kind, score: e.verification.score, reason: e.verification.reason};
+    }
+    onRow(out);
+  }
+  const passed = record.rows.filter(r => r.status === 'pass').length;
+  record.summary = {rows: record.rows.length, passed, failed: record.rows.length - passed,
+    compared: record.rows.filter(r => r.sameBytes !== null).length,
+    native: modules.nativeDecode ? {checked: record.rows.filter(r => r.native && r.native.available !== false).length,
+      mismatched: record.rows.filter(r => r.native?.exact === false).length} : null};
+  record.status = passed === record.rows.length && record.pictures.every(p => !p.error) ? 'pass' : 'fail';
+  record.elapsedMs = now() - started;
+  return record;
+}
+  return {selftest, readPNG, sha256};
+}
+async function workerMain() {
+  const {selftest, readPNG, sha256} = selftestCore();
+  const error = e => ({name: e.name, code: e.code || null, message: String(e.message || e)});
+  async function pinnedBytes(response, size) {
+    const bytes = new Uint8Array(size), reader = response.body.getReader();
+    let length = 0;
+    try {
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) {
+          if (length !== size) throw new Error('Published module length mismatch');
+          return bytes;
+        }
+        if (value.byteLength > size - length) throw new Error('Published module length mismatch');
+        bytes.set(value, length); length += value.byteLength;
+      }
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+  }
+  const get = url => fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error'});
+  self.onmessage = async ({data: {job, release, facts}}) => {
+    const step = id => postMessage({type: 'step', id});
+    const loaded = {}, assets = [];
+    async function load(name) {
+      if (loaded[name]) return loaded[name];
+      step('Load ' + name);
+      const url = `https://cdn.jsdelivr.net/npm/jpegxl@${release.version}/dist/${name}.mjs`, response = await get(url);
+      if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
+      const bytes = await pinnedBytes(response, release.modules[name].bytes), sha = await sha256(bytes);
+      assets.push({path: 'dist/' + name + '.mjs', bytes: bytes.byteLength, sha256: sha, url});
+      postMessage({type: 'assets', assets});
+      if (sha !== release.modules[name].sha256) throw new Error(name + ': published module hash mismatch');
+      const objectURL = URL.createObjectURL(new Blob([bytes], {type: 'text/javascript'}));
+      try { return loaded[name] = await import(objectURL); }
+      finally { URL.revokeObjectURL(objectURL); }
+    }
+    const base = `https://cdn.jsdelivr.net/gh/jackskip22/rapier-jxl@v${release.version}/jobs/pictures/`;
+    async function picture(file) {
+      const response = await get(base + file);
+      if (!response.ok) throw new Error(file + ': HTTP ' + response.status);
+      return new Uint8Array(await response.arrayBuffer());
+    }
+    async function nativeDecode(bytes) {
+      let bitmap;
+      try { bitmap = await createImageBitmap(new Blob([bytes], {type: 'image/jxl'}), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'}); }
+      catch (e) { if (e.name === 'InvalidStateError' || e.name === 'EncodingError' || e.name === 'NotSupportedError') return null; throw e; }
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height), context = canvas.getContext('2d', {colorSpace: 'srgb', willReadFrequently: true});
+      context.drawImage(bitmap, 0, 0); bitmap.close();
+      return {width: canvas.width, height: canvas.height, data: new Uint8Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer)};
+    }
+    try {
+      if (job === 'selftest') {
+        const [{encode}, {recompress, restore}, {decode}, verifier] = [await load('max'), await load('jpeg'), await load('decode'), await load('verify')];
+        verifier.configureDecoder(decode, restore);
+        const native = typeof createImageBitmap === 'function' && typeof OffscreenCanvas === 'function' ? nativeDecode : undefined;
+        const record = await selftest({modules: {encode, recompress, restore, decode, verify: verifier.verify, nativeDecode: native},
+          manifest: release.selftest, picture, facts, onStep: step, onRow: row => postMessage({type: 'row', row})});
+        postMessage({type: 'done', record});
+        return;
+      }
+      const adapters = [];
+      let submissions = 0, observed = false;
+      try {
+        const submit = GPUQueue.prototype.submit;
+        GPUQueue.prototype.submit = function (...args) { submissions++; return submit.apply(this, args); };
+        const request = navigator.gpu.requestAdapter.bind(navigator.gpu);
+        navigator.gpu.requestAdapter = async (...args) => {
+          const adapter = await request(...args);
+          if (adapter) {
+            const info = adapter.info;
+            adapters.push({vendor: info?.vendor || '', architecture: info?.architecture || '', device: info?.device || '',
+              description: info?.description || '', isFallbackAdapter: adapter.isFallbackAdapter ?? info?.isFallbackAdapter ?? null});
+            postMessage({type: 'gpu', adapters});
+          }
+          return adapter;
+        };
+        observed = true;
+      } catch {}
+      const item = release.selftest.pictures.find(p => p.id === 'photo'), file = await picture(item.file);
+      if (await sha256(file) !== item.sha256) throw new Error(item.file + ' does not match its SHA-256');
+      const image = await readPNG(file), inputSha256 = await sha256(image.data), {encode} = await load('rapier');
+      const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
+      for (const effort of [7, 8]) {
+        const records = {cpu: [], gpu: []}, errors = {};
+        for (let trial = -1; trial < 3; trial++) for (const route of (trial % 2 === 0 ? ['gpu', 'cpu'] : ['cpu', 'gpu'])) {
+          if (errors[route]) continue;
+          step(`Effort ${effort}, ${route}, ${trial < 0 ? 'warmup' : 'run ' + (trial + 1)}`);
+          try {
+            const before = submissions, start = performance.now();
+            const {bytes} = await encode(image, {fidelity: {quality: 90}, effort, webgpu: route === 'cpu' ? false : 'required'});
+            const ms = performance.now() - start;
+            records[route].push({warmup: trial < 0, ms, bytes: bytes.length, sha256: await sha256(bytes), gpuSubmissions: observed ? submissions - before : null});
+          } catch (e) { errors[route] = error(e); }
+        }
+        const cpu = records.cpu, gpu = records.gpu;
+        const sameBytes = cpu.length === 4 && gpu.length === 4 && [...cpu, ...gpu].every(r => r.sha256 === cpu[0].sha256);
+        const software = adapters.some(a => a.isFallbackAdapter === true || /swiftshader|llvmpipe|software/i.test(Object.values(a).join(' '))) ? true
+          : adapters.length && adapters.every(a => a.isFallbackAdapter === false || /nvidia|amd|intel|apple|qualcomm|arm|mali|adreno|powervr/i.test(Object.values(a).join(' '))) ? false : null;
+        for (const route of ['cpu', 'gpu']) {
+          const runs = records[route], timesMs = runs.filter(r => !r.warmup).map(r => r.ms);
+          const steady = runs.length === 4 && runs.every(r => r.sha256 === runs[0].sha256);
+          const gpuObserved = observed && runs.length === 4 && runs.every(r => r.gpuSubmissions > 0);
+          const status = errors[route] ? (errors[route].code === 'JXL_WEBGPU' ? 'unavailable' : 'fail')
+            : route === 'cpu' ? (steady && runs.every(r => r.gpuSubmissions === 0 || r.gpuSubmissions === null) ? 'pass' : 'fail')
+            : !sameBytes ? 'fail' : !gpuObserved || software !== false ? 'unqualified' : 'pass';
+          const expected = route === 'cpu' && effort === 7 ? release.selftest.expected['photo-lossy-e7'] ?? null : null;
+          postMessage({type: 'row', row: {id: `photo-e${effort}-${route}`, status: expected && runs[0] && runs[0].sha256 !== expected ? 'fail' : status,
+            width: image.width, height: image.height, inputSha256, effort, quality: 90, webgpu: route === 'cpu' ? false : 'required',
+            bytes: runs[0]?.bytes ?? null, sha256: runs[0]?.sha256 ?? null, ...(expected && {expectedSha256: expected}),
+            timesMs, medianMs: timesMs.length ? median(timesMs) : null, runs, sameBytes: route === 'gpu' ? sameBytes : null,
+            gpuObserved: route === 'gpu' ? gpuObserved : null, softwareAdapter: software,
+            speedup: route === 'gpu' && sameBytes && gpuObserved && software === false ? median(cpu.slice(1).map(r => r.ms)) / median(timesMs) : null,
+            ...(errors[route] && {error: errors[route]})}});
+        }
+      }
+      postMessage({type: 'done'});
+    } catch (e) { postMessage({type: 'fatal', error: error(e)}); }
+  };
+}
+const $ = id => document.getElementById(id);
+async function deviceFacts() {
+  const facts = {userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency ?? null, memoryGB: navigator.deviceMemory ?? null,
+    screen: {width: screen.width, height: screen.height, devicePixelRatio}, webgpu: null};
+  try {
+    const hints = await navigator.userAgentData?.getHighEntropyValues(['architecture', 'bitness', 'model', 'platformVersion', 'fullVersionList']);
+    if (hints) facts.userAgentData = {platform: hints.platform, platformVersion: hints.platformVersion, architecture: hints.architecture,
+      bitness: hints.bitness, model: hints.model, mobile: hints.mobile, browsers: (hints.fullVersionList || []).map(b => b.brand + ' ' + b.version)};
+  } catch {}
+  try {
+    const adapter = navigator.gpu && await navigator.gpu.requestAdapter();
+    facts.webgpu = !navigator.gpu ? null : !adapter ? {available: false} : {available: true, vendor: adapter.info?.vendor || '',
+      architecture: adapter.info?.architecture || '', device: adapter.info?.device || '', description: adapter.info?.description || '',
+      isFallbackAdapter: adapter.isFallbackAdapter ?? adapter.info?.isFallbackAdapter ?? null};
+  } catch (e) { facts.webgpu = {available: false, error: String(e.message || e)}; }
+  return facts;
+}
+let worker, workerURL, timer, report, reportStart, runId = 0;
+const render = () => { $('result').value = JSON.stringify(report, null, 2); $('copy').disabled = $('download').disabled = false; };
+const lock = busy => { for (const id of ['job', 'browser', 'os', 'device']) $(id).disabled = busy; $('run').textContent = busy ? 'Stop' : 'Run'; };
+function finish(status, message) {
+  if (!worker) return;
+  worker.terminate(); worker = null; clearTimeout(timer);
+  URL.revokeObjectURL(workerURL); workerURL = null;
+  report.status = status; report.elapsedMs = performance.now() - reportStart;
+  lock(false); $('progress').textContent = message; render();
+}
+$('version').textContent = RELEASE.version;
+const selected = new URLSearchParams(location.search).get('job');
+if (['selftest', 'webgpu'].includes(selected)) $('job').value = selected;
+const ua = navigator.userAgent;
+const match = ua.match(/Edg\/([\d.]+)/) || ua.match(/Version\/([\d.]+).*Safari/) || ua.match(/Firefox\/([\d.]+)/) || ua.match(/Chrome\/([\d.]+)/);
+$('browser').value = match ? (ua.includes('Edg/') ? 'Edge ' : ua.includes('Version/') ? 'Safari ' : ua.includes('Firefox/') ? 'Firefox ' : 'Chrome ') + match[1] : '';
+$('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (worker) { finish('canceled', 'Stopped. Partial results are ready to download.'); return; }
+  const id = ++runId, job = $('job').value;
+  reportStart = performance.now();
+  lock(true);
+  const facts = {...await deviceFacts(), entered: {browser: $('browser').value.trim(), os: $('os').value.trim(), device: $('device').value.trim()}};
+  report = {schema: 1, kind: job === 'selftest' ? 'rapier-jxl-selftest' : 'rapier-jxl-webgpu', version: RELEASE.version, status: 'running',
+    machine: facts, package: {name: 'rapier-jxl', version: RELEASE.version, modules: []}, rows: []};
+  render();
+  const url = URL.createObjectURL(new Blob([selftestCore.toString(), '\n(', workerMain.toString(), ')();'], {type: 'text/javascript'}));
+  workerURL = url;
+  try { worker = new Worker(url, {type: 'module'}); }
+  catch (e) { URL.revokeObjectURL(workerURL); workerURL = null; report.status = 'fail'; report.error = {message: e.message}; lock(false); $('progress').textContent = 'The worker could not start. Download the results.'; render(); return; }
+  worker.onmessage = ({data}) => {
+    if (id !== runId || !worker) return;
+    if (data.type === 'step') { report.currentStep = data.id; $('progress').textContent = data.id; }
+    if (data.type === 'assets') report.package.modules = data.assets;
+    if (data.type === 'gpu') report.machine.gpuAdapters = data.adapters;
+    if (data.type === 'row') report.rows.push(data.row);
+    if (data.type === 'fatal') { report.error = data.error; finish('fail', 'The test failed. Download the results, including the error.'); }
+    if (data.type === 'done') {
+      delete report.currentStep;
+      if (data.record) report = {...data.record, machine: facts, package: report.package};
+      finish(report.rows.some(r => r.status === 'fail') || data.record?.status === 'fail' ? 'fail' : 'pass', 'Finished. Download the results and attach the file to your issue.');
+      return;
+    }
+    render();
+  };
+  worker.onerror = event => { if (id === runId && worker) { report.error = {message: event.message}; finish('fail', 'The worker failed. Download the results.'); } };
+  timer = setTimeout(() => finish('timed-out', 'Time limit reached. Partial results are ready to download.'), 600000);
+  worker.postMessage({job, release: RELEASE, facts});
+});
+$('download').addEventListener('click', () => {
+  const name = `rapier-jxl-${report.kind === 'rapier-jxl-webgpu' ? 'webgpu' : 'selftest'}-${RELEASE.version}.json`;
+  const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([$('result').value + '\n'], {type: 'application/json'})), download: name});
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  $('progress').textContent = 'Saved ' + name + '.';
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('result').value); $('progress').textContent = 'Copied.'; }
+  catch { $('result').focus(); $('result').select(); $('progress').textContent = 'Select the results and copy them.'; }
+});
+</script>
+</html>

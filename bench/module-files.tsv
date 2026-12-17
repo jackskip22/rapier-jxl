@@ -1,0 +1,79 @@
+Import or command	Contents	File	Brotli 11 bytes
+jpegxl/rapier	Photos and screenshots, efforts 6–9 (exact 2–9)	dist/rapier.mjs	584176
+jpegxl/rapier (workerd)	Photos and screenshots, efforts 6–9 (exact 2–9)	dist/rapier.workerd.mjs	144
+jpegxl/rapier (edge-light)	Photos and screenshots, efforts 6–9 (exact 2–9)	dist/rapier.edge-light.mjs	146
+jpegxl/rapier (browser)	Photos and screenshots, efforts 6–9 (exact 2–9)	dist/rapier.browser.mjs	17121
+jpegxl/max	Every still-image feature and effort	dist/max.mjs	763642
+jpegxl/max (workerd)	Every still-image feature and effort	dist/max.workerd.mjs	141
+jpegxl/max (edge-light)	Every still-image feature and effort	dist/max.edge-light.mjs	144
+jpegxl/max (browser)	Every still-image feature and effort	dist/max.browser.mjs	20267
+jpegxl/upload	Fast still images and screenshots	dist/upload.mjs	384935
+jpegxl/upload (workerd)	Fast still images and screenshots	dist/upload.workerd.mjs	142
+jpegxl/upload (edge-light)	Fast still images and screenshots	dist/upload.edge-light.mjs	144
+jpegxl/upload (browser)	Fast still images and screenshots	dist/upload.browser.mjs	19134
+jpegxl/capture	Exact and bounded-error screenshots	dist/capture.mjs	60381
+jpegxl/capture (workerd)	Exact and bounded-error screenshots	dist/capture.workerd.mjs	106
+jpegxl/capture (edge-light)	Exact and bounded-error screenshots	dist/capture.edge-light.mjs	109
+jpegxl/capture (browser)	Exact and bounded-error screenshots	dist/capture.browser.mjs	16285
+jpegxl/capture-complete	Screenshots with exact text and lossy photos	dist/capture-complete.mjs	412706
+jpegxl/capture-complete (workerd)	Screenshots with exact text and lossy photos	dist/capture-complete.workerd.mjs	140
+jpegxl/capture-complete (edge-light)	Screenshots with exact text and lossy photos	dist/capture-complete.edge-light.mjs	157
+jpegxl/capture-complete (browser)	Screenshots with exact text and lossy photos	dist/capture-complete.browser.mjs	19273
+jpegxl/animation	Videos, GIFs and animation frames	dist/animation.mjs	714994
+jpegxl/animation (workerd)	Videos, GIFs and animation frames	dist/animation.workerd.mjs	144
+jpegxl/animation (edge-light)	Videos, GIFs and animation frames	dist/animation.edge-light.mjs	147
+jpegxl/animation (browser)	Videos, GIFs and animation frames	dist/animation.browser.mjs	24632
+jpegxl/format	Still images and authored codestream features	dist/format.mjs	727136
+jpegxl/format (workerd)	Still images and authored codestream features	dist/format.workerd.mjs	142
+jpegxl/format (edge-light)	Still images and authored codestream features	dist/format.edge-light.mjs	149
+jpegxl/format (browser)	Still images and authored codestream features	dist/format.browser.mjs	19803
+jpegxl/decode	Pixels, frames, regions and extra channels	dist/decode.mjs	139726
+jpegxl/decode (workerd)	Pixels, frames, regions and extra channels	dist/decode.workerd.mjs	101
+jpegxl/decode (edge-light)	Pixels, frames, regions and extra channels	dist/decode.edge-light.mjs	103
+jpegxl/decode (node)	Pixels, frames, regions and extra channels	dist/decode.node.mjs	107617
+jpegxl/decode (browser)	Pixels, frames, regions and extra channels	dist/decode.browser.mjs	10937
+jpegxl/jpeg	Recompress and restore JPEGs	dist/jpeg.mjs	236262
+jpegxl/jpeg (workerd)	Recompress and restore JPEGs	dist/jpeg.workerd.mjs	139
+jpegxl/jpeg (edge-light)	Recompress and restore JPEGs	dist/jpeg.edge-light.mjs	140
+jpegxl/jpeg (node)	Recompress and restore JPEGs	dist/jpeg.node.mjs	201918
+jpegxl/jpeg (browser)	Recompress and restore JPEGs	dist/jpeg.browser.mjs	10630
+jpegxl/metadata	Read or edit metadata and extract progressive sizes	dist/metadata.mjs	76057
+jpegxl/metadata (node)	Read or edit metadata and extract progressive sizes	dist/metadata.node.mjs	44757
+jpegxl/hdr	Read OpenEXR and Radiance images	dist/hdr.mjs	13563
+jpegxl/polyfill	Display JPEG XL in browsers	dist/polyfill.mjs	25319
+jpegxl/serve	Serve images by HTTP Accept	dist/serve.mjs	75517
+jpegxl/serve (node)	Serve images by HTTP Accept	dist/serve.node.mjs	43984
+jpegxl/verify	Compare an encoded file with its source	dist/verify.mjs	93471
+jpegxl/verify (workerd)	Compare an encoded file with its source	dist/verify.workerd.mjs	115
+jpegxl/verify (edge-light)	Compare an encoded file with its source	dist/verify.edge-light.mjs	118
+jpegxl/verify (node)	Compare an encoded file with its source	dist/verify.node.mjs	278223
+jpegxl/resumable	Checkpoint and resume short encoding requests	dist/resumable.mjs	65201
+jpegxl/resumable (workerd)	Checkpoint and resume short encoding requests	dist/resumable.workerd.mjs	114
+jpegxl/resumable (edge-light)	Checkpoint and resume short encoding requests	dist/resumable.edge-light.mjs	116
+jpegxl/resumable (node)	Checkpoint and resume short encoding requests	dist/resumable.node.mjs	65214
+jpegxl/wasm/kernels.wasm	WebAssembly binary for kernels	dist/kernels.wasm	85579
+jpegxl/wasm/jpeg.wasm	WebAssembly binary for jpeg	dist/jpeg.wasm	21049
+jpegxl/wasm/decode.wasm	WebAssembly binary for decode	dist/decode.wasm	20747
+jpegxl/wasm/rebuild.wasm	WebAssembly binary for rebuild	dist/rebuild.wasm	10064
+jpegxl/wasm/general.wasm	WebAssembly binary for general	dist/general.wasm	731
+jpegxl/wasm/unified.wasm	WebAssembly binary for unified	dist/unified.wasm	4530
+jpegxl/wasm-modules	Supply precompiled WebAssembly modules	dist/wasm-modules.mjs	1383
+jpegxl/precompiled/rapier	Still photos with host-supplied WebAssembly	dist/rapier.precompiled.mjs	498804
+jpegxl/precompiled/max	Every still-image feature with host-supplied WebAssembly	dist/max.precompiled.mjs	667358
+jpegxl/precompiled/upload	Fast still images and screenshots with host-supplied WebAssembly	dist/upload.precompiled.mjs	316114
+jpegxl/precompiled/capture	Exact and bounded-error screenshots with host-supplied WebAssembly	dist/capture.precompiled.mjs	50227
+jpegxl/precompiled/capture-complete	Screenshots with exact text and lossy photos with host-supplied WebAssembly	dist/capture-complete.precompiled.mjs	343626
+jpegxl/precompiled/animation	Videos, GIFs and animation frames with host-supplied WebAssembly	dist/animation.precompiled.mjs	630049
+jpegxl/precompiled/format	Still images and authored codestream features with host-supplied WebAssembly	dist/format.precompiled.mjs	640660
+jpegxl/precompiled/decode	Pixels, frames, regions and extra channels with host-supplied WebAssembly	dist/decode.precompiled.mjs	118477
+jpegxl/precompiled/jpeg	Recompress and restore JPEGs with host-supplied WebAssembly	dist/jpeg.precompiled.mjs	197583
+jpegxl/precompiled/verify	Compare an encoded file with its source with host-supplied WebAssembly	dist/verify.precompiled.mjs	75806
+jpegxl/precompiled/resumable	Checkpoint and resume short encoding requests with host-supplied WebAssembly	dist/resumable.node.precompiled.mjs	61961
+jpegxl/polyfill/auto	Install the browser polyfill	dist/polyfill-auto.mjs	168
+jpegxl/page-rects	Find text and photo regions on a page	examples/page-rects.js	7953
+jpegxl/svg-jxl	Convert embedded images in SVG	examples/svg-jxl.js	6381
+jpegxl/vite	Vite image plug-in	examples/vite/index.mjs	2955
+jpegxl/webpack	webpack image loader	examples/webpack/index.mjs	1788
+jpegxl/emdash	EmDash image plug-in	examples/emdash/index.mjs	747
+jpegxl/emdash (browser)	EmDash image plug-in	examples/emdash/server-only.mjs	111
+npx jpegxl	Command-line converter	dist/cli.mjs	38204

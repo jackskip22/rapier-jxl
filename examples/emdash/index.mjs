@@ -1,0 +1,21 @@
+import {fileURLToPath} from 'node:url';
+import {rapierStorage} from './storage.mjs';
+import {WORDS} from './media-words.mjs';
+import {hostOptions} from './host-policy.mjs';
+
+const ID = 'rapier-media', VERSION = '0.1.0', PAGES = [{path: '/jpeg-xl', label: WORDS.name, icon: 'image'}];
+const file = name => new URL(name, import.meta.url), path = name => fileURLToPath(file(name));
+
+function rapierMediaPlugin() {
+  return {id: ID, version: VERSION, format: 'native', entrypoint: path('./media-plugin.mjs'),
+    adminEntry: path('./media-admin.mjs'), adminPages: PAGES};
+}
+
+export function jxl(emdash, config = {}, limits = {}) {
+  const refuse = (code, message) => Object.assign(new TypeError(message), {code});
+  if (config !== null && typeof config === 'object' && config.plugins != null && !Array.isArray(config.plugins)) throw refuse('JXL_OPTIONS', "plugins: array");
+  if (typeof emdash !== 'function') throw refuse('JXL_INPUT', "integration: jxl(emdash, {database, storage})");
+  if (config === null || typeof config !== 'object' || !config.storage) throw refuse('JXL_OPTIONS', "storage: jxl(emdash, {storage: r2({binding}) or local({directory})})");
+  return [emdash({...config, storage: rapierStorage(config.storage, hostOptions(limits)), plugins: [...(config.plugins ?? []), rapierMediaPlugin()]}),
+    {name: 'rapier-jxl', hooks: {'astro:config:setup': ({addMiddleware}) => addMiddleware({entrypoint: file('./middleware.mjs'), order: 'pre'})}}];
+}
