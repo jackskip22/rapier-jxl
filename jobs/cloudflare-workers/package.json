@@ -1,0 +1,11 @@
+{
+  "name": "rapier-jxl-workers-test",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "jpegxl": "9.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.152.0"
+  }
+}

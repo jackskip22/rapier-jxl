@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>JPEG XL on a canvas</title>
+<input id="pick" type="file" accept=".jxl">
+<canvas id="view"></canvas>
+<script type="module">
+  import {decode} from '../dist/decode.mjs';
+  pick.onchange = async () => {
+    const image = await decode(new Uint8Array(await pick.files[0].arrayBuffer()), {format: 'uint8', colorSpace: 'srgb'});
+    view.width = image.width; view.height = image.height;
+    view.getContext('2d').putImageData(new ImageData(image.data, image.width, image.height), 0, 0);
+  };
+</script>

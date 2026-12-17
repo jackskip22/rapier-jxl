@@ -1,0 +1,529 @@
+{
+ "name": "jpegxl",
+ "version": "9.0.0",
+ "type": "module",
+ "license": "MIT",
+ "description": "JPEG XL encoder and decoder in WebAssembly for browsers, Node and Cloudflare Workers, with no native dependencies. Page captures with exact text, fast uploads, animation, lossless JPEG recompression.",
+ "repository": {
+  "type": "git",
+  "url": "git+https://github.com/jackskip22/rapier-jxl.git"
+ },
+ "homepage": "https://github.com/jackskip22/rapier-jxl#readme",
+ "bugs": {
+  "url": "https://github.com/jackskip22/rapier-jxl/issues"
+ },
+ "funding": "https://buymeacoffee.com/rapier",
+ "keywords": [
+  "jpeg-xl",
+  "jxl",
+  "jpegxl",
+  "astro-integration",
+  "vite-plugin",
+  "encoder",
+  "decoder",
+  "image-compression",
+  "image-optimization",
+  "lossless",
+  "lossy",
+  "jpeg",
+  "gif",
+  "animation",
+  "hdr",
+  "webassembly",
+  "wasm",
+  "browser",
+  "cloudflare-workers",
+  "screenshot",
+  "capture",
+  "upload",
+  "image",
+  "images",
+  "performance",
+  "optimization",
+  "withastro",
+  "astro",
+  "snapdom",
+  "emdash"
+ ],
+ "bin": {
+  "jpegxl": "dist/cli.mjs"
+ },
+ "exports": {
+  "./rapier": {
+   "types": "./types/rapier.d.mts",
+   "workerd": "./dist/rapier.workerd.mjs",
+   "edge-light": "./dist/rapier.edge-light.mjs",
+   "node": "./dist/rapier.mjs",
+   "worker": "./dist/rapier.mjs",
+   "browser": "./dist/rapier.browser.mjs",
+   "import": "./dist/rapier.mjs"
+  },
+  "./max": {
+   "types": "./types/max.d.mts",
+   "workerd": "./dist/max.workerd.mjs",
+   "edge-light": "./dist/max.edge-light.mjs",
+   "node": "./dist/max.mjs",
+   "worker": "./dist/max.mjs",
+   "browser": "./dist/max.browser.mjs",
+   "import": "./dist/max.mjs"
+  },
+  "./upload": {
+   "types": "./types/upload.d.mts",
+   "workerd": "./dist/upload.workerd.mjs",
+   "edge-light": "./dist/upload.edge-light.mjs",
+   "node": "./dist/upload.mjs",
+   "worker": "./dist/upload.mjs",
+   "browser": "./dist/upload.browser.mjs",
+   "import": "./dist/upload.mjs"
+  },
+  "./capture": {
+   "types": "./types/capture.d.mts",
+   "workerd": "./dist/capture.workerd.mjs",
+   "edge-light": "./dist/capture.edge-light.mjs",
+   "node": "./dist/capture.mjs",
+   "worker": "./dist/capture.mjs",
+   "browser": "./dist/capture.browser.mjs",
+   "import": "./dist/capture.mjs"
+  },
+  "./capture-complete": {
+   "types": "./types/capture-complete.d.mts",
+   "workerd": "./dist/capture-complete.workerd.mjs",
+   "edge-light": "./dist/capture-complete.edge-light.mjs",
+   "node": "./dist/capture-complete.mjs",
+   "worker": "./dist/capture-complete.mjs",
+   "browser": "./dist/capture-complete.browser.mjs",
+   "import": "./dist/capture-complete.mjs"
+  },
+  "./animation": {
+   "types": "./types/animation.d.mts",
+   "workerd": "./dist/animation.workerd.mjs",
+   "edge-light": "./dist/animation.edge-light.mjs",
+   "node": "./dist/animation.mjs",
+   "worker": "./dist/animation.mjs",
+   "browser": "./dist/animation.browser.mjs",
+   "import": "./dist/animation.mjs"
+  },
+  "./format": {
+   "types": "./types/format.d.mts",
+   "workerd": "./dist/format.workerd.mjs",
+   "edge-light": "./dist/format.edge-light.mjs",
+   "node": "./dist/format.mjs",
+   "worker": "./dist/format.mjs",
+   "browser": "./dist/format.browser.mjs",
+   "import": "./dist/format.mjs"
+  },
+  "./decode": {
+   "types": "./types/decode.d.mts",
+   "workerd": "./dist/decode.workerd.mjs",
+   "edge-light": "./dist/decode.edge-light.mjs",
+   "node": "./dist/decode.node.mjs",
+   "worker": "./dist/decode.mjs",
+   "browser": "./dist/decode.browser.mjs",
+   "import": "./dist/decode.mjs"
+  },
+  "./jpeg": {
+   "types": "./types/jpeg.d.mts",
+   "workerd": "./dist/jpeg.workerd.mjs",
+   "edge-light": "./dist/jpeg.edge-light.mjs",
+   "node": "./dist/jpeg.node.mjs",
+   "worker": "./dist/jpeg.mjs",
+   "browser": "./dist/jpeg.browser.mjs",
+   "import": "./dist/jpeg.mjs"
+  },
+  "./metadata": {
+   "types": "./types/metadata.d.mts",
+   "node": "./dist/metadata.node.mjs",
+   "import": "./dist/metadata.mjs"
+  },
+  "./hdr": {
+   "types": "./types/hdr.d.mts",
+   "import": "./dist/hdr.mjs"
+  },
+  "./polyfill": {
+   "types": "./types/polyfill.d.mts",
+   "import": "./dist/polyfill.mjs"
+  },
+  "./serve": {
+   "types": "./types/serve.d.mts",
+   "node": "./dist/serve.node.mjs",
+   "import": "./dist/serve.mjs"
+  },
+  "./verify": {
+   "types": "./types/verify.d.mts",
+   "workerd": "./dist/verify.workerd.mjs",
+   "edge-light": "./dist/verify.edge-light.mjs",
+   "node": "./dist/verify.node.mjs",
+   "import": "./dist/verify.mjs"
+  },
+  "./resumable": {
+   "types": "./types/resumable.d.mts",
+   "workerd": "./dist/resumable.workerd.mjs",
+   "edge-light": "./dist/resumable.edge-light.mjs",
+   "node": "./dist/resumable.node.mjs",
+   "import": "./dist/resumable.mjs"
+  },
+  "./wasm/kernels.wasm": "./dist/kernels.wasm",
+  "./wasm/jpeg.wasm": "./dist/jpeg.wasm",
+  "./wasm/decode.wasm": "./dist/decode.wasm",
+  "./wasm/rebuild.wasm": "./dist/rebuild.wasm",
+  "./wasm/general.wasm": "./dist/general.wasm",
+  "./wasm/unified.wasm": "./dist/unified.wasm",
+  "./wasm-modules": {
+   "types": "./types/wasm-modules.d.mts",
+   "import": "./dist/wasm-modules.mjs"
+  },
+  "./precompiled/rapier": {
+   "types": "./types/rapier.d.mts",
+   "import": "./dist/rapier.precompiled.mjs"
+  },
+  "./precompiled/max": {
+   "types": "./types/max.d.mts",
+   "import": "./dist/max.precompiled.mjs"
+  },
+  "./precompiled/upload": {
+   "types": "./types/upload.d.mts",
+   "import": "./dist/upload.precompiled.mjs"
+  },
+  "./precompiled/capture": {
+   "types": "./types/capture.d.mts",
+   "import": "./dist/capture.precompiled.mjs"
+  },
+  "./precompiled/capture-complete": {
+   "types": "./types/capture-complete.d.mts",
+   "import": "./dist/capture-complete.precompiled.mjs"
+  },
+  "./precompiled/animation": {
+   "types": "./types/animation.d.mts",
+   "import": "./dist/animation.precompiled.mjs"
+  },
+  "./precompiled/format": {
+   "types": "./types/format.d.mts",
+   "import": "./dist/format.precompiled.mjs"
+  },
+  "./precompiled/decode": {
+   "types": "./types/decode.d.mts",
+   "import": "./dist/decode.precompiled.mjs"
+  },
+  "./precompiled/jpeg": {
+   "types": "./types/jpeg.d.mts",
+   "import": "./dist/jpeg.precompiled.mjs"
+  },
+  "./precompiled/verify": {
+   "types": "./types/verify.d.mts",
+   "import": "./dist/verify.precompiled.mjs"
+  },
+  "./precompiled/resumable": {
+   "types": "./types/resumable.d.mts",
+   "import": "./dist/resumable.node.precompiled.mjs"
+  },
+  "./polyfill/auto": {
+   "types": "./types/polyfill-auto.d.mts",
+   "import": "./dist/polyfill-auto.mjs"
+  },
+  "./page-rects": {
+   "types": "./examples/page-rects.d.ts",
+   "import": "./examples/page-rects.js"
+  },
+  "./svg-jxl": {
+   "types": "./examples/svg-jxl.d.ts",
+   "import": "./examples/svg-jxl.js"
+  },
+  "./vite": {
+   "types": "./examples/vite/index.d.ts",
+   "import": "./examples/vite/index.mjs"
+  },
+  "./vite/client": {
+   "types": "./examples/vite/client.d.ts"
+  },
+  "./webpack": {
+   "types": "./examples/webpack/index.d.ts",
+   "import": "./examples/webpack/index.mjs"
+  },
+  "./emdash": {
+   "types": "./examples/emdash/index.d.ts",
+   "browser": "./examples/emdash/server-only.mjs",
+   "import": "./examples/emdash/index.mjs"
+  },
+  "./package.json": "./package.json"
+ },
+ "browser": {
+  "./rapier": "./dist/rapier.browser.mjs",
+  "./max": "./dist/max.browser.mjs",
+  "./upload": "./dist/upload.browser.mjs",
+  "./capture": "./dist/capture.browser.mjs",
+  "./capture-complete": "./dist/capture-complete.browser.mjs",
+  "./animation": "./dist/animation.browser.mjs",
+  "./format": "./dist/format.browser.mjs",
+  "./decode": "./dist/decode.browser.mjs",
+  "./jpeg": "./dist/jpeg.browser.mjs",
+  "./metadata": "./dist/metadata.mjs",
+  "./hdr": "./dist/hdr.mjs",
+  "./polyfill": "./dist/polyfill.mjs",
+  "./serve": "./dist/serve.mjs",
+  "./verify": "./dist/verify.mjs",
+  "./resumable": "./dist/resumable.mjs",
+  "./wasm-modules": "./dist/wasm-modules.mjs",
+  "./precompiled/rapier": "./dist/rapier.precompiled.mjs",
+  "./precompiled/max": "./dist/max.precompiled.mjs",
+  "./precompiled/upload": "./dist/upload.precompiled.mjs",
+  "./precompiled/capture": "./dist/capture.precompiled.mjs",
+  "./precompiled/capture-complete": "./dist/capture-complete.precompiled.mjs",
+  "./precompiled/animation": "./dist/animation.precompiled.mjs",
+  "./precompiled/format": "./dist/format.precompiled.mjs",
+  "./precompiled/decode": "./dist/decode.precompiled.mjs",
+  "./precompiled/jpeg": "./dist/jpeg.precompiled.mjs",
+  "./precompiled/verify": "./dist/verify.precompiled.mjs",
+  "./precompiled/resumable": "./dist/resumable.node.precompiled.mjs",
+  "./polyfill/auto": "./dist/polyfill-auto.mjs",
+  "./page-rects": "./examples/page-rects.js",
+  "./svg-jxl": "./examples/svg-jxl.js",
+  "./vite": "./examples/vite/index.mjs",
+  "./webpack": "./examples/webpack/index.mjs",
+  "./emdash": "./examples/emdash/server-only.mjs"
+ },
+ "types": "./types/rapier.d.mts",
+ "jpegxlDefaults": {
+  "10": {
+   "effort": 7,
+   "fidelity": {
+    "quality": 90
+   }
+  },
+  "encode": {
+   "effort": 7,
+   "fidelity": {
+    "quality": 90
+   }
+  },
+  "upload": {
+   "effort": 3,
+   "fidelity": {
+    "quality": 90
+   }
+  },
+  "capture": {
+   "effort": 3,
+   "fidelity": "exact"
+  },
+  "animation": {
+   "effort": 7,
+   "fidelity": {
+    "quality": 90
+   }
+  },
+  "jpeg": {
+   "effort": 7
+  },
+  "helpers": {
+   "count": 0
+  },
+  "products": {
+   "cli": {
+    "effort": 7,
+    "fidelity": {
+     "quality": 90
+    },
+    "helpers": 0
+   },
+   "editor": {
+    "effort": 7,
+    "fidelity": {
+     "quality": 90
+    },
+    "jpeg": {
+     "effort": 7
+    }
+   },
+   "website": {
+    "exact": {
+     "effort": 2,
+     "fidelity": "exact"
+    },
+    "fast": {
+     "effort": 3,
+     "fidelity": {
+      "quality": 90
+     }
+    },
+    "small": {
+     "effort": 7,
+     "fidelity": {
+      "quality": 90
+     }
+    }
+   },
+   "emdash": {
+    "effort": 7,
+    "fidelity": {
+     "quality": 90
+    }
+   },
+   "wordpress": {
+    "effort": 7,
+    "jpeg": {
+     "effort": 7
+    }
+   },
+   "payload": {
+    "effort": 3,
+    "jpeg": {
+     "effort": 7
+    }
+   },
+   "obsidian": {
+    "effort": 7,
+    "fidelity": {
+     "quality": 90
+    },
+    "animation": {
+     "effort": 3
+    }
+   },
+   "vscode": {
+    "effort": 7,
+    "fidelity": {
+     "quality": 90
+    }
+   },
+   "figma": {
+    "effort": 3,
+    "fidelity": {
+     "quality": 90
+    }
+   },
+   "workers": {
+    "effort": 3
+   },
+   "snapdom": {
+    "effort": 3,
+    "fidelity": {
+     "quality": 92
+    }
+   }
+  }
+ },
+ "sideEffects": [
+  "./dist/polyfill.mjs",
+  "./dist/polyfill-auto.mjs",
+  "./dist/rapier.mjs",
+  "./dist/max.mjs",
+  "./dist/upload.mjs",
+  "./dist/capture.mjs",
+  "./dist/capture-complete.mjs",
+  "./dist/animation.mjs",
+  "./dist/format.mjs",
+  "./dist/decode.mjs",
+  "./dist/jpeg.mjs",
+  "./dist/decode.node.mjs",
+  "./dist/jpeg.node.mjs",
+  "./dist/rapier.precompiled.mjs",
+  "./dist/max.precompiled.mjs",
+  "./dist/upload.precompiled.mjs",
+  "./dist/capture.precompiled.mjs",
+  "./dist/capture-complete.precompiled.mjs",
+  "./dist/animation.precompiled.mjs",
+  "./dist/format.precompiled.mjs",
+  "./dist/decode.precompiled.mjs",
+  "./dist/jpeg.precompiled.mjs",
+  "./dist/rapier.workerd.mjs",
+  "./dist/rapier.edge-light.mjs",
+  "./dist/max.workerd.mjs",
+  "./dist/max.edge-light.mjs",
+  "./dist/upload.workerd.mjs",
+  "./dist/upload.edge-light.mjs",
+  "./dist/capture.workerd.mjs",
+  "./dist/capture.edge-light.mjs",
+  "./dist/capture-complete.workerd.mjs",
+  "./dist/capture-complete.edge-light.mjs",
+  "./dist/animation.workerd.mjs",
+  "./dist/animation.edge-light.mjs",
+  "./dist/format.workerd.mjs",
+  "./dist/format.edge-light.mjs",
+  "./dist/decode.workerd.mjs",
+  "./dist/decode.edge-light.mjs",
+  "./dist/jpeg.workerd.mjs",
+  "./dist/jpeg.edge-light.mjs",
+  "./dist/verify.workerd.mjs",
+  "./dist/verify.edge-light.mjs",
+  "./dist/resumable.workerd.mjs",
+  "./dist/resumable.edge-light.mjs"
+ ],
+ "peerDependencies": {
+  "emdash": ">=1.6.0 <2.0.0",
+  "@emdash-cms/cloudflare": ">=1.6.0 <2.0.0",
+  "zod": ">=4.6.7 <5.0.0",
+  "@cloudflare/kumo": ">=2.6.0",
+  "astro": ">=6.0.0",
+  "react": ">=18.0.0"
+ },
+ "peerDependenciesMeta": {
+  "emdash": {
+   "optional": true
+  },
+  "@emdash-cms/cloudflare": {
+   "optional": true
+  },
+  "zod": {
+   "optional": true
+  },
+  "@cloudflare/kumo": {
+   "optional": true
+  },
+  "astro": {
+   "optional": true
+  },
+  "react": {
+   "optional": true
+  }
+ },
+ "files": [
+  "dist",
+  "types",
+  "examples/polyfill.html",
+  "examples/node-png-to-jxl.mjs",
+  "examples/jpeg-exact.mjs",
+  "examples/browser-no-bundler.html",
+  "examples/decode-to-canvas.html",
+  "examples/09-browser-upload-queue.html",
+  "examples/09-browser-upload-queue.mjs",
+  "examples/page-rects.js",
+  "examples/page-rects.d.ts",
+  "examples/svg-jxl.js",
+  "examples/svg-jxl.d.ts",
+  "examples/snapdom",
+  "examples/emdash",
+  "examples/astro",
+  "examples/files",
+  "examples/vite",
+  "examples/webpack",
+  "examples/next",
+  "examples/netlify",
+  "examples/upload-widgets",
+  "examples/workers",
+  "examples/r2",
+  "examples/agents",
+  "examples/void",
+  "examples/wordpress",
+  "examples/payload",
+  "examples/ios",
+  "examples/flutter",
+  "examples/react-native",
+  "examples/electron",
+  "examples/tauri",
+  "examples/desktop",
+  "examples/android/app/src/main/assets/encoder.html",
+  "examples/android/app/src/main/assets/encoder.mjs",
+  "examples/android/prepare-assets.mjs",
+  "examples/android/app/build.gradle.kts",
+  "examples/android/app/src/main/java/app/rapier/jxlexample/MainActivity.kt",
+  "examples/capacitor/save.mjs",
+  "examples/capacitor/prepare-assets.mjs",
+  "skills",
+  "LICENSE",
+  "README.md",
+  "THIRD_PARTY_NOTICES"
+ ],
+ "engines": {
+  "node": ">=22.3.0"
+ }
+}
