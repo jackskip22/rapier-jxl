@@ -50,7 +50,7 @@ ESM, Node 22.3+. From CommonJS: `await import('jpegxl/rapier')`.
 
 Effort numbers differ between encoders. Compare them by the time each takes to reach the file size you need.
 
-Efforts 7 to 9 make files about 5–11% smaller than libjxl 0.13.0 in the same processor time at the same look, from quality 90 to 98, over 81 photos, 57 of them never used in tuning. [Measurements](https://github.com/jackskip22/rapier-jxl/blob/main/bench/README.md#efforts-7-to-9-on-81-photos)
+Efforts 7 to 9 make files about 5–11% smaller than libjxl 0.13.0 at the same look, from quality 90 to 98, over 81 photos, 57 of them never used in tuning. [Measurements](https://github.com/jackskip22/rapier-jxl/blob/main/bench/README.md#efforts-7-to-9-on-81-photos)
 
 Lossless effort 10 makes files about 1.3% smaller than libjxl's maximum, effort 11, and is about 15 times faster, over 81 photos, 57 of them never used in tuning. It needs no GPU, so it suits headless use.
 
