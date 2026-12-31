@@ -339,8 +339,8 @@ npx jpegxl add astro
 
 Then `<Picture src={photo} formats={['jxl', 'webp']} alt="" />`: a browser without JPEG XL takes the WebP. Astro 6 and 7. `jxl({jpeg: 'exact'})` keeps each JPEG restorable exactly.
 
-- [Photos average 23% smaller than Astro's default WebP at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.0.0/bench/README.md#astro)
-- [JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.0.0/bench/README.md#astro)
+- [Photos average 23% smaller than Astro's default WebP at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#astro)
+- [JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#exact-jpeg-recompression)
 
 ## Vite
 
@@ -352,8 +352,8 @@ For an existing config: `import {jxl} from 'jpegxl/vite'`, then add `jxl()` to `
 
 Then `import hero from './hero.jpg?jxl'`. Add `?w=640&jxl` for one width or `?w=480;960;1440&jxl` for a `srcset`. Widths re-encode the picture at the selected quality. Vite 6, 7, 8 and Vite+.
 
-- [Photos 27% smaller than WebP and 3% smaller than AVIF at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.0.0/bench/README.md#vite)
-- [Camera JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.0.0/bench/README.md#vite)
+- [Photos 27% smaller than WebP and 3% smaller than AVIF at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#vite)
+- [Camera JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#exact-jpeg-recompression)
 
 ## webpack
 
@@ -373,7 +373,7 @@ npx jpegxl add next
 
 `<Image>` serves JPEG XL to browsers that show it and Next's own image to the rest, with no component changes. After `next build`, each width next/image asks for is written once. Next.js 15 and 16.
 
-- [Photos 19% smaller than Next's default WebP at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.0.0/bench/README.md#nextjs)
+- [Photos 19% smaller than Next's default WebP at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#nextjs)
 
 ## Netlify
 
@@ -383,7 +383,7 @@ npx jpegxl add netlify
 
 After each build, every JPEG and PNG the site publishes gets a JPEG XL copy beside it, and browsers that show JPEG XL get that copy at the same address. Everyone else gets the original.
 
-- [JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.0.0/bench/README.md#netlify)
+- [JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#exact-jpeg-recompression)
 
 ## Static sites (GitHub Pages, S3, any static host)
 
@@ -416,7 +416,7 @@ A Worker in front of your site that sends each JPEG and PNG as JPEG XL to browse
 
 `--space-saver` (Workers Paid) keeps JPEGs only as JPEG XL and rebuilds the original JPEG for browsers without JPEG XL and for link previews. `node jxl-space-saver.mjs --restore public/` puts every original back.
 
-- [Phone JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.0.0/bench/README.md#cloudflare-workers)
+- [Phone JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#exact-jpeg-recompression)
 
 ## Cloudflare R2
 
