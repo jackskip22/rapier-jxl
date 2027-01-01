@@ -1,10 +1,10 @@
 # Other measurements
 
-Method is in [README.md](README.md#method). Install the tools a script names beside `jpegxl`, and set `JXL_DJXL` and `JXL_SSIMULACRA2` to `djxl` and `ssimulacra2` from libjxl 0.13.0.
+Method is in [README.md](README.md#method).
 
 ## Effort 10 on Kodak and eight larger crops
 
-A second effort 10 run, on 9.0.0: the 24 Kodak photos and 1,448 × 1,448 center crops of the eight largest open-set photos (no paintings, charts or illustrations). `bench/final-tip-rerun.sh` lists the photos, makes the crops and checks their pixels. Three machines (Kodak 01 to 12, Kodak 13 to 24, crops), four threads per encoder. cjxl effort 11 wrote the same lossy file as effort 10 at all 384 settings.
+A second effort 10 run, on 9.0.0: the 24 Kodak photos and 1,448 × 1,448 center crops of the eight largest open-set photos (no paintings, charts or illustrations). Three machines (Kodak 01 to 12, Kodak 13 to 24, crops), four threads per encoder. cjxl effort 11 wrote the same lossy file as effort 10 at all 384 settings.
 
 | Set | Quality | Metric | Total | Median photo | Worst photo | Matches within 0.002 JOD of the cjxl reading above | Total without them |
 | --- | ---: | --- | ---: | ---: | --- | ---: | ---: |
@@ -24,17 +24,12 @@ A second effort 10 run, on 9.0.0: the 24 Kodak photos and 1,448 × 1,448 center 
 - forest-hill-link scores above cjxl's finest distance on ColorVideoVDP at every quality, so it has no ColorVideoVDP match. Every other match is inside the ladder.
 - Both sets, 96 files: 10.1% smaller at the same SSIMULACRA 2. ColorVideoVDP, over the 75 files matched inside the ladder and not near a cjxl reading: 15.4% smaller. Kodak alone: 6.7% and 16.0%. Crops alone: 12.3% and 15.0%.
 - CPU time vs cjxl: 36× on Kodak 01 to 12, 39× on Kodak 13 to 24, 18× on the crops.
-- Larger at the same SSIMULACRA 2: kodim21 at quality 94 (4.6%), kodim23 at quality 94 (1.2%) and colorado-river at quality 90, 94 and 98 (1.7%, 0.0% and 0.8%). Larger at the same ColorVideoVDP: cognac-glass at quality 94 (2.9%) and colorado-river at quality 98 (2.1%). [Kodak data](effort-ten-kodak.jsonl), [crop data](effort-ten-crops.jsonl)
-- Lossless on the same 32 files, cjxl `-d 0 -e 11`, five machines with four cores each: 26,743,388 bytes vs 27,131,281, 1.43% smaller. Per file from 3.0% smaller to 0.4% larger, and fields-zangla-zanskar-river-ladakh is the one larger file. Elapsed time: 429 s vs 7,518 s, about 17.5 times as long, from 11.6 to 22.4 times per folder. Every file decodes with djxl 0.13.0 to its source pixels. [Per-file data and djxl checks](lossless/)
-
-```sh
-JXL_CLI=node_modules/jpegxl/dist/cli.mjs LIBJXL_TOOLS=/path/to/libjxl/tools node bench/effort-ten-frontier.mjs --mode ladder --jobs 4 --qualities 90,94,98 --also-cjxl-effort 10 photos/*.png
-node bench/server-exact.mjs photos/ --cli node_modules/jpegxl/dist/cli.mjs --jobs 4 --cjxl /path/to/cjxl --json
-```
+- Larger at the same SSIMULACRA 2: kodim21 at quality 94 (4.6%), kodim23 at quality 94 (1.2%) and colorado-river at quality 90, 94 and 98 (1.7%, 0.0% and 0.8%). Larger at the same ColorVideoVDP: cognac-glass at quality 94 (2.9%) and colorado-river at quality 98 (2.1%).
+- Lossless on the same 32 files, cjxl `-d 0 -e 11`, five machines with four cores each: 26,743,388 bytes vs 27,131,281, 1.43% smaller. Per file from 3.0% smaller to 0.4% larger, and fields-zangla-zanskar-river-ladakh is the one larger file. Elapsed time: 429 s vs 7,518 s, about 17.5 times as long, from 11.6 to 22.4 times per folder. Every file decodes with djxl 0.13.0 to its source pixels.
 
 ## Efforts 1 to 9 on four Kodak photos
 
-Kodak 03, 05, 13 and 23, timed and matched as in the [81-photo table](README.md#efforts-7-to-9-on-81-photos). Sums over the four photos, bytes and seconds. [Data](cjxl-kodak-sweep.tsv)
+Kodak 03, 05, 13 and 23, timed and matched as in the [81-photo table](README.md#efforts-7-to-9-on-81-photos). Sums over the four photos, bytes and seconds.
 
 | Effort | Quality | `jpegxl` bytes | `jpegxl` s | cjxl at the same SSIMULACRA 2 | Difference | cjxl at the same ColorVideoVDP | Difference |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -68,7 +63,7 @@ Kodak 03, 05, 13 and 23, timed and matched as in the [81-photo table](README.md#
 
 At the same look and in no more processor time, `jpegxl` wrote smaller totals than cjxl 0.13.0 in every row, on SSIMULACRA 2 and ColorVideoVDP.
 
-Effort 7 and quality 90 with three helpers, Butteraugli 3-norm added, no limit on cjxl's time. cjxl efforts 1 to 10 at ten distances from 0.2 to 3.0. Bytes. [Data](cjxl-kodak.tsv)
+Effort 7 and quality 90 with three helpers, Butteraugli 3-norm added, no limit on cjxl's time. cjxl efforts 1 to 10 at ten distances from 0.2 to 3.0. Bytes.
 
 | Kodak photo | `jpegxl` | cjxl at the same SSIMULACRA 2 | cjxl at the same Butteraugli 3-norm | cjxl at the same ColorVideoVDP |
 | --- | ---: | ---: | ---: | ---: |
@@ -80,16 +75,9 @@ Effort 7 and quality 90 with three helpers, Butteraugli 3-norm added, no limit o
 
 On four Kodak photos at effort 7 and quality 90, total file size was 7.7% smaller than cjxl 0.13.0 at the same SSIMULACRA 2 score, 0.3% smaller at the same Butteraugli 3-norm and 7.1% smaller at the same ColorVideoVDP score.
 
-```sh
-python3 bench/cjxl-kodak.py node_modules/jpegxl photos/kodak --tools /path/to/libjxl/tools
-python3 bench/cjxl-kodak.py node_modules/jpegxl photos/kodak --tools /path/to/libjxl/tools --sweep --reference bench/cjxl-kodak.tsv
-```
-
-The first command rebuilds the 404 measurements and the quality 90 table. Add `--reference bench/cjxl-kodak.tsv` to reuse its 400 cjxl measurements. The second rebuilds the table of efforts 1 to 9.
-
 ## Module sizes
 
-Each size covers one file, compressed with Brotli quality 11 in text mode. The inventory lists the default import, any separate host-specific files and the CLI entry. The precompiled entries use the separate WebAssembly files listed in the table. [Module files and sizes](module-files.tsv)
+Each size covers one file, compressed with Brotli quality 11 in text mode. The inventory lists the default import, any separate host-specific files and the CLI entry. The precompiled entries use the separate WebAssembly files listed in the table.
 
 ## 9.0 against 8.5.0
 
@@ -107,10 +95,6 @@ Each size covers one file, compressed with Brotli quality 11 in text mode. The i
 Times are elapsed seconds from process start to exit, on 9.0.0, the best of three. Each task ran one process at a time, the two versions alternating, through each version's CLI with its defaults (one thread for a single file). Processor time moves the same way, except exact JPEG recompression of the Pixel 9 JPEG, which used 1% more.
 
 On the Pixel 9 photo the two versions aim at different looks at quality 90: 9.0 reads it on the Rapier Meter and writes 629,336 B at SSIMULACRA 2 84.90, where 8.5.0 wrote 481,157 B at 83.23. On the iPhone 16 photo 9.0 writes 1,231,777 B at 83.77 against 8.5.0's 1,257,495 B at 83.75. Exact JPEG files are 0.1% (Pixel 9) and 1.9% (iPhone 16) smaller in 9.0.
-
-```sh
-python3 bench/release-speed.py
-```
 
 Run it in a folder holding the inputs: `phone01-pixel9.jpg` and `phone09-iphone16.jpg` (a Pixel 9 photo and an iPhone 16 photo), their pixels as PNG after Exif orientation (3,072 × 4,080 and 3,024 × 4,032), Kodak 01 and 23, and two files 9.0 wrote for decoding.
 
@@ -130,10 +114,6 @@ Run it in a folder holding the inputs: `phone01-pixel9.jpg` and `phone09-iphone1
 | Pixel 9, 12.5 MP | 629,336 | 646,266 | 2.7% |
 | iPhone 16, 12.2 MP | 1,231,777 | 1,386,624 | 12.6% |
 
-```sh
-node bench/progressive.mjs node_modules/jpegxl photos/*.png
-```
-
 ## SnapDOM
 
 Seven page captures, flattened on white, through `jpegxl/capture-complete` at the plugin's default, effort 3 and quality 90, against sharp 0.34.5's WebP (libwebp 1.6.0) at the smallest quality whose SSIMULACRA 2 reaches the JPEG XL file's. Six captures came out exact, and on the seventh (mozillawiki) no lossy WebP reached its look, so each was matched with lossless WebP.
@@ -151,46 +131,26 @@ Seven page captures, flattened on white, through `jpegxl/capture-complete` at th
 
 Every capture was smaller than WebP at the same look, 19.7% smaller in total.
 
-```sh
-node bench/snapdom-webp.mjs node_modules screenshots/
-```
-
 ## Astro
 
-`astro.mjs` builds one page of every picture at 600 and 1200 px, with Astro's default WebP and with `format="jxl"`, then compares each pair.
+The test builds one page of every picture at 600 and 1200 px, with Astro's default WebP and with `format="jxl"`, then compares each pair.
 
-Measured on the 9.0.0 package at effort 3 with the integration's default quality 79, on the 24 Kodak PNGs and 10 phone JPEGs (Pixel 9 and iPhone 16), 68 pairs. The JPEG XL files total 22.9% fewer bytes than the WebP files (4,278,648 against 5,546,824). Their SSIMULACRA 2 averages 74.5 against 74.1 for the WebP files, the median pair is 0.6 higher, and 36 of 68 pairs score at least the WebP's. Quality 79 is the lowest quality whose average reaches the WebP files', found with `look-sweep.mjs`. [Pairs](astro-9.0.jsonl) and [quality sweep](look-sweep-9.0.jsonl)
-
-```sh
-node bench/astro.mjs node_modules pictures/ out/astro
-```
+Measured on the 9.0.0 package at effort 3 with the integration's default quality 79, on the 24 Kodak PNGs and 10 phone JPEGs (Pixel 9 and iPhone 16), 68 pairs. The JPEG XL files total 22.9% fewer bytes than the WebP files (4,278,648 against 5,546,824). Their SSIMULACRA 2 averages 74.5 against 74.1 for the WebP files, the median pair is 0.6 higher, and 36 of 68 pairs score at least the WebP's. Quality 79 is the lowest quality whose average reaches the WebP files', found with `look-sweep.mjs`. and
 
 ## Vite
 
 Each PNG at the plug-in's default, quality 90, against sharp's WebP and AVIF at the smallest quality that reaches the JPEG XL file's SSIMULACRA 2 (82.6 at the lowest).
 
-Measured on the 9.0.0 package at effort 3, on the 24 Kodak PNGs. The JPEG XL files total 26.6% fewer bytes than WebP and 2.5% fewer than AVIF. [Rows](vite-9.0.jsonl)
-
-```sh
-node bench/vite.mjs node_modules pictures/
-```
+Measured on the 9.0.0 package at effort 3, on the 24 Kodak PNGs. The JPEG XL files total 26.6% fewer bytes than WebP and 2.5% fewer than AVIF.
 
 ## Next.js
 
-`next.mjs` builds one Next.js 16 page of every picture with `next/image` at 640 and 1200 px, once with Next's default (WebP, quality 75) and once after `add next` (its postbuild at effort 3). It fetches each width from `/_next/image`, with `Accept: image/webp` from the first site and `Accept: image/jxl` from the second, and compares each pair. SSIMULACRA 2 is against the picture resized with sharp to that width. A picture narrower than the width is served at its own width, so the 768 px Kodak photos give 768 px pairs.
+The test builds one Next.js 16 page of every picture with `next/image` at 640 and 1200 px, once with Next's default (WebP, quality 75) and once after `add next` (its postbuild at effort 3). It fetches each width from `/_next/image`, with `Accept: image/webp` from the first site and `Accept: image/jxl` from the second, and compares each pair. SSIMULACRA 2 is against the picture resized with sharp to that width. A picture narrower than the width is served at its own width, so the 768 px Kodak photos give 768 px pairs.
 
-Measured on the 9.0.0 package with the integration's default quality 67, on the 24 Kodak PNGs and 10 phone JPEGs (68 pairs, Next 16, webpack build). The JPEG XL files total 18.7% fewer bytes than the WebP files (3,856,543 against 4,746,222). Their SSIMULACRA 2 averages 68.9 against 68.8 for WebP, the median pair is 0.8 higher, and 37 of 68 pairs (54%) score at least the WebP's. Quality 67 is the lowest quality whose average reaches the WebP files', found with `look-sweep.mjs`. [Pairs](next-9.0.jsonl) and [quality sweep](look-sweep-9.0.jsonl)
-
-```sh
-node bench/next.mjs node_modules pictures/ out/next
-```
+Measured on the 9.0.0 package with the integration's default quality 67, on the 24 Kodak PNGs and 10 phone JPEGs (68 pairs, Next 16, webpack build). The JPEG XL files total 18.7% fewer bytes than the WebP files (3,856,543 against 4,746,222). Their SSIMULACRA 2 averages 68.9 against 68.8 for WebP, the median pair is 0.8 higher, and 37 of 68 pairs (54%) score at least the WebP's. Quality 67 is the lowest quality whose average reaches the WebP files', found with `look-sweep.mjs`. and
 
 ## Exact JPEG recompression
 
 What `npx jpegxl public/ --out public/` writes for each JPEG at effort 3. This is the JPEG measurement for Astro, Vite, Cloudflare Workers and Netlify.
 
-Measured on the 9.0.0 package, on 10 phone JPEGs (8 Pixel 9, 2 iPhone 16). 30,879,056 bytes became 24,602,651, 20.3% smaller in total. The median is 20.1% smaller, the range 17.9% to 28.3%, and all 10 restore exactly. [Rows](jpeg-exact-9.0.jsonl)
-
-```sh
-node bench/jpeg-exact.mjs node_modules phone-jpegs/
-```
+Measured on the 9.0.0 package, on 10 phone JPEGs (8 Pixel 9, 2 iPhone 16). 30,879,056 bytes became 24,602,651, 20.3% smaller in total. The median is 20.1% smaller, the range 17.9% to 28.3%, and all 10 restore exactly.
