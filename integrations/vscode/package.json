@@ -2,7 +2,7 @@
   "name": "jxl",
   "displayName": "JPEG XL Converter: compress images, screenshots and photos",
   "description": "Convert and compress PNG, JPEG, WebP and GIF files to JPEG XL. Compare, preview, convert back. Offline.",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "publisher": "rapier",
   "sponsor": {
     "url": "https://buymeacoffee.com/rapier"
@@ -71,7 +71,7 @@
       "explorer/context": [
         {
           "command": "jxl.convert",
-          "when": "resourceExtname =~ /\\.(png|jpe?g|webp|gif|exr|hdr)$/i || explorerResourceIsFolder",
+          "when": "resourceExtname =~ /\\.(jpe?g|jpe|jfif|a?png|webp|gif|bmp|dib|rle|exr|hdr)$/i || explorerResourceIsFolder",
           "group": "7_modification@90"
         },
         {
@@ -124,10 +124,10 @@
       "properties": {
         "jxl.quality": {
           "type": "number",
-          "default": 90,
+          "default": 85,
           "enum": [
+            85,
             90,
-            95,
             100
           ],
           "enumItemLabels": [
@@ -136,28 +136,12 @@
             "Lossless"
           ],
           "enumDescriptions": [
-            "Quality 90, the default.",
-            "Quality 95.",
+            "Quality 85, the default.",
+            "Quality 90.",
             "Every pixel kept."
           ],
-          "markdownDescription": "How photographs and re-encoded JPEGs look: High (90), Very high (95) or Lossless.",
+          "markdownDescription": "High (85), Very high (90) or Lossless.",
           "order": 1
-        },
-        "jxl.exact": {
-          "type": "string",
-          "default": "auto",
-          "enum": [
-            "auto",
-            "always",
-            "never"
-          ],
-          "enumDescriptions": [
-            "Screenshots and graphics are exact; photographs use quality.",
-            "Every sample kept.",
-            "Always use quality."
-          ],
-          "description": "Keep every sample.",
-          "order": 2
         },
         "jxl.effort": {
           "type": "integer",
@@ -165,19 +149,19 @@
           "minimum": 1,
           "maximum": 9,
           "description": "1 is fastest, 9 is smallest.",
-          "order": 3
-        },
-        "jxl.reencodeJpeg": {
-          "type": "boolean",
-          "default": false,
-          "description": "Re-encode JPEGs at the quality above. Off: lossless, and the original JPEG can be restored.",
-          "order": 4
+          "order": 2
         },
         "jxl.trashOriginal": {
           "type": "boolean",
           "default": false,
           "description": "Move each original to the trash once its JPEG XL file is written and checked. With no trash (VS Code for the Web), it stays.",
-          "order": 5
+          "order": 3
+        },
+        "jxl.trashLayered": {
+          "type": "boolean",
+          "default": true,
+          "description": "Layered files",
+          "order": 4
         }
       }
     }

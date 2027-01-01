@@ -5,9 +5,9 @@ Convert and compress PNG, JPEG, WebP and GIF files to JPEG XL from the Explorer.
 JPEG XL (`.jxl`) is a modern image format. Chrome and Firefox show it by default since October 2026, and Safari since 17.
 It is good for three things today:
 
-- **JPEGs, lossless.** About 20% smaller, and the original JPEG comes back exactly.
-- **Screenshots and graphics, exact.** Every pixel kept, 86 to 93% smaller than the PNG.
-- **Photographs, by look.** High, Very high or Lossless.
+- **JPEGs.** At Lossless about 20% smaller, and the original JPEG comes back exactly.
+- **Screenshots and graphics.** At Lossless every pixel kept, 86 to 93% smaller than the PNG.
+- **Photographs.** High, Very high or Lossless.
 
 Built on [rapier-jxl](https://github.com/jackskip22/rapier-jxl), an MIT-licensed JPEG XL encoder in WebAssembly.
 
@@ -29,10 +29,8 @@ Opening a `.jxl` file shows the picture, its size and its dimensions.
 
 | Setting | Default | |
 |---|---|---|
-| `jxl.quality` | High (90) | High (90), Very high (95) or Lossless. |
-| `jxl.exact` | `auto` | `auto` keeps screenshots and graphics exact and uses quality for photographs. |
+| `jxl.quality` | High (85) | High (85), Very high (90) or Lossless. |
 | `jxl.effort` | 7 | 1 is fastest, 9 is smallest. |
-| `jxl.reencodeJpeg` | off | Re-encode JPEGs at the quality above instead of recompressing them losslessly. |
 | `jxl.trashOriginal` | off | Move each original to the trash once its `.jxl` is written and checked. With no trash (VS Code for the Web), it stays. |
 
 ## Privacy
