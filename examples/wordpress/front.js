@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-import {supportsJXL} from 'https://cdn.jsdelivr.net/npm/jpegxl@9.1.0/dist/polyfill.mjs';
+import {supportsJXL} from 'https://cdn.jsdelivr.net/npm/jpegxl@9.2.0/dist/polyfill.mjs';
 
-const CDN = 'https://cdn.jsdelivr.net/npm/jpegxl@9.1.0/dist';
+const CDN = 'https://cdn.jsdelivr.net/npm/jpegxl@9.2.0/dist';
 let jpegModule = null;
 let decodeModule = null;
 const cache = new Map();

@@ -4,7 +4,7 @@ import pkg from 'jpegxl/package.json' with {type: 'json'};
 const NAMED = {low: 25, mid: 50, high: 80, max: 100};
 
 export function settings(config, workers) {
-  const {effort = 3, quality = 79, jpeg = 'pixels', maxPixels = workers ? 12_600_000 : undefined} = config?.service?.config?.jxl ?? {};
+  const {effort = 3, quality = 85, jpeg = 'pixels', maxPixels = workers ? 12_600_000 : undefined} = config?.service?.config?.jxl ?? {};
   return {effort, quality, jpeg, maxPixels};
 }
 

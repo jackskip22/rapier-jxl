@@ -134,7 +134,7 @@ async function encodeImageBytes(bytes, mimeType, settings, req) {
     const sharpFn = await resolveSharp(settings.sharp, req);
     if (!sharpFn) throw error;
     const pixels = await decodeWithSharp(sharpFn, u8);
-    return encode(pixels, opts);
+    return encode(pixels, {...opts, original: u8});
   }
 }
 

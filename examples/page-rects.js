@@ -121,6 +121,8 @@ function clipper(root, keep) {
   return { of, in: within, child, cut, gone };
 }
 
+const softShadow = shadow => shadow === 'none' || shadow.split(/,(?![^(]*\))/).every(one => parseFloat(one.replace(/rgba?\([^)]*\)|#\w+|[a-z]+\([^)]*\)/gi, '').match(/-?[\d.]+px/g)?.[2]) >= 2);
+
 function textParts(root, clip = clipper(root)) {
   const parts = [], range = document.createRange(), hosts = pseudoHosts();
   const shadows = new Map(), filterReach = el => {
@@ -171,7 +173,8 @@ function textParts(root, clip = clipper(root)) {
     let v = plain.get(el);
     if (v === undefined) {
       const style = getComputedStyle(el);
-      plain.set(el, v = !firstLetter(el, style)?.styled && style.textShadow === 'none' && !filterReach(el) && !parseFloat(style.webkitTextStrokeWidth) && style.webkitTextFillColor === style.color
+      const ink = el.namespaceURI !== 'http://www.w3.org/2000/svg' || style.stroke === 'none' && /^rgba?\(/.test(style.fill);
+      plain.set(el, v = ink && !firstLetter(el, style)?.styled && softShadow(style.textShadow) && !filterReach(el) && !parseFloat(style.webkitTextStrokeWidth) && style.webkitTextFillColor === style.color
         && style.backgroundClip !== 'text' && style.webkitBackgroundClip !== 'text');
     }
     return v;
@@ -211,7 +214,8 @@ function textParts(root, clip = clipper(root)) {
       if (clip.gone(el) || !drawn(el) || /^(svg|g|defs)$/.test(el.tagName) || el.closest('defs, mask, clipPath, pattern, symbol')) return;
       const style = getComputedStyle(el), r = el.getBoundingClientRect();
       const inked = style.fill === style.color && style.fill !== 'none' || style.stroke === style.color && style.stroke !== 'none';
-      if (/^(text|tspan|textPath)$/.test(el.tagName) || inked && r.width <= 64 && r.height <= 64) add(r, el);
+      if (/^(text|tspan|textPath)$/.test(el.tagName)) add(r, el, el.firstElementChild ? '' : el.textContent);
+      else if (inked && r.width <= 64 && r.height <= 64) add(r, el);
       return;
     }
     if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;

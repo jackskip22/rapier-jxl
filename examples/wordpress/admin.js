@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-const CDN = 'https://cdn.jsdelivr.net/npm/jpegxl@9.1.0/dist';
+const CDN = 'https://cdn.jsdelivr.net/npm/jpegxl@9.2.0/dist';
 const config = window.rapierJxlAdmin || {};
 
 function restBaseUrl() {
@@ -16,6 +16,7 @@ const WORKER_SOURCE = `
 import {encode, configureDecoder as configureEncodeDecoder} from '${CDN}/rapier.mjs';
 import {recompress, restore} from '${CDN}/jpeg.mjs';
 import {decode} from '${CDN}/decode.mjs';
+import {carried} from '${CDN}/metadata.mjs';
 import {verify, configureDecoder as configureVerifyDecoder} from '${CDN}/verify.mjs';
 
 configureEncodeDecoder(decode, restore, recompress);
@@ -32,11 +33,11 @@ async function sha256Hex(bytes) {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function pixelsToRaster(data, width, height, mime, quality) {
+async function pixelsToRaster(data, width, height, mime, quality, colorSpace = 'srgb') {
   const canvas = new OffscreenCanvas(width, height);
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', {colorSpace});
   const clamped = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
-  ctx.putImageData(new ImageData(clamped, width, height), 0, 0);
+  ctx.putImageData(new ImageData(clamped, width, height, {colorSpace}), 0, 0);
   const blob = await canvas.convertToBlob({type: mime, ...(quality ? {quality} : {})});
   const out = new Uint8Array(await blob.arrayBuffer());
   if (typeof createImageBitmap === 'function') {
@@ -48,6 +49,172 @@ async function pixelsToRaster(data, width, height, mime, quality) {
     }
   }
   return out;
+}
+
+function upright({exif, xmp, other}) {
+  if (exif) {
+    exif = exif.slice();
+    const little = exif[0] === 73, view = new DataView(exif.buffer), first = view.getUint32(4, little);
+    for (let i = 0, rows = first + 2 > exif.length ? 0 : view.getUint16(first, little); i < rows; i++) {
+      const row = first + 2 + i * 12;
+      if (row + 12 > exif.length) break;
+      if (view.getUint16(row, little) === 0x112 && view.getUint16(row + 2, little) === 3) view.setUint16(row + 8, 1, little);
+    }
+  }
+  if (xmp) {
+    let text = '';
+    for (let at = 0; at < xmp.length; at += 32768) text += String.fromCharCode(...xmp.subarray(at, at + 32768));
+    xmp = xmp.slice();
+    for (const match of text.matchAll(/(tiff:Orientation\\s*=\\s*["']\\s*|<tiff:Orientation\\b[^>]*>\\s*)[2-8]/g)) xmp[match.index + match[1].length] = 49;
+  }
+  return {exif, xmp, other};
+}
+
+const latin = (text, zeros = 0) => {
+  const out = new Uint8Array(text.length + zeros);
+  for (let i = 0; i < text.length; i++) out[i] = text.charCodeAt(i);
+  return out;
+};
+
+function joined(list) {
+  const out = new Uint8Array(list.reduce((sum, bytes) => sum + bytes.length, 0));
+  let at = 0;
+  for (const bytes of list) {
+    out.set(bytes, at);
+    at += bytes.length;
+  }
+  return out;
+}
+
+async function deflated(bytes) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+}
+
+function pngChunk(type, data) {
+  const out = new Uint8Array(12 + data.length);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, data.length);
+  out.set(latin(type), 4);
+  out.set(data, 8);
+  let crc = 0xffffffff;
+  for (let i = 4; i < 8 + data.length; i++) {
+    crc ^= out[i];
+    for (let k = 0; k < 8; k++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+  }
+  view.setUint32(8 + data.length, (crc ^ 0xffffffff) >>> 0);
+  return out;
+}
+
+function iptcOf(parts) {
+  const part = (parts.other || []).find(part => part.name === 'IPTC');
+  return part && part.data.subarray(8, 8 + new DataView(part.data.buffer, part.data.byteOffset).getUint32(4, true));
+}
+
+async function writePng({data, width, height}, color, parts) {
+  const deep = data instanceof Uint16Array;
+  let opaque = true;
+  for (let i = 3; opaque && i < data.length; i += 4) opaque = data[i] === (deep ? 65535 : 255);
+  const channels = opaque ? 3 : 4;
+  const step = channels * (deep ? 2 : 1);
+  const line = width * step;
+  const rows = new Uint8Array(height * (line + 1));
+  let above = new Uint8Array(line);
+  let row = new Uint8Array(line);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0, at = 0; x < width; x++) {
+      for (let c = 0; c < channels; c++) {
+        const sample = data[(y * width + x) * 4 + c];
+        if (deep) row[at++] = sample >> 8;
+        row[at++] = sample & 255;
+      }
+    }
+    const out = y * (line + 1);
+    rows[out] = 4;
+    for (let i = 0; i < line; i++) {
+      const a = i < step ? 0 : row[i - step];
+      const b = above[i];
+      const c = i < step ? 0 : above[i - step];
+      const pa = Math.abs(b - c);
+      const pb = Math.abs(a - c);
+      const pc = Math.abs(a + b - 2 * c);
+      rows[out + 1 + i] = row[i] - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+    }
+    [above, row] = [row, above];
+  }
+  const head = new Uint8Array(13);
+  const view = new DataView(head.buffer);
+  view.setUint32(0, width);
+  view.setUint32(4, height);
+  head.set([deep ? 16 : 8, opaque ? 2 : 6], 8);
+  const chunks = [latin(String.fromCharCode(137, 80, 78, 71, 13, 10, 26, 10)), pngChunk('IHDR', head)];
+  if (color.icc) chunks.push(pngChunk('iCCP', joined([latin('icc', 2), await deflated(color.icc)])));
+  else if (color.gamma) {
+    const value = new Uint8Array(4);
+    new DataView(value.buffer).setUint32(0, color.gamma);
+    chunks.push(pngChunk('gAMA', value));
+  } else if (color.cicp) chunks.push(pngChunk('cICP', new Uint8Array([...color.cicp, 0, 1])));
+  for (const part of parts.other || []) {
+    if (['tEXt', 'zTXt', 'iTXt', 'pHYs', 'tIME', 'cLLI', 'mDCV'].includes(part.name)) chunks.push(part.data);
+  }
+  const iptc = iptcOf(parts);
+  if (iptc) {
+    let hex = '';
+    for (const byte of iptc) hex += byte.toString(16).padStart(2, '0');
+    const words = '\\niptc\\n' + String(iptc.length).padStart(8) + '\\n' + hex + '\\n';
+    chunks.push(pngChunk('zTXt', joined([latin('Raw profile type iptc', 2), await deflated(latin(words))])));
+  }
+  if (parts.exif) chunks.push(pngChunk('eXIf', parts.exif));
+  if (parts.xmp) chunks.push(pngChunk('iTXt', joined([latin('XML:com.adobe.xmp', 5), parts.xmp])));
+  chunks.push(pngChunk('IDAT', await deflated(rows)), pngChunk('IEND', new Uint8Array(0)));
+  return joined(chunks);
+}
+
+function jpegWithParts(jpeg, color, parts) {
+  const head = jpeg[3] === 0xe0 ? 4 + (jpeg[4] << 8 | jpeg[5]) : 2;
+  const phys = (parts.other || []).find(part => part.name === 'pHYs')?.data;
+  if (head > 2 && phys && phys[16] === 1) {
+    const view = new DataView(phys.buffer, phys.byteOffset);
+    const out = new DataView(jpeg.buffer, jpeg.byteOffset);
+    jpeg[13] = 1;
+    out.setUint16(14, Math.min(65535, Math.round(view.getUint32(8) * 0.0254)));
+    out.setUint16(16, Math.min(65535, Math.round(view.getUint32(12) * 0.0254)));
+  }
+  const segments = [];
+  const add = (marker, data) => {
+    if (data.length <= 65533) segments.push(new Uint8Array([255, marker, (data.length + 2) >> 8, (data.length + 2) & 255]), data);
+  };
+  if (parts.exif) add(0xe1, joined([latin('Exif', 2), parts.exif]));
+  if (parts.xmp) add(0xe1, joined([latin('http://ns.adobe.com/xap/1.0/', 1), parts.xmp]));
+  if (color.icc) {
+    const count = Math.ceil(color.icc.length / 65519);
+    for (let i = 0; i < count; i++) {
+      add(0xe2, joined([latin('ICC_PROFILE', 1), new Uint8Array([i + 1, count]), color.icc.subarray(i * 65519, (i + 1) * 65519)]));
+    }
+  }
+  const iptc = iptcOf(parts);
+  if (iptc) {
+    const blocks = iptc[0] === 56 ? iptc : joined([latin('8BIM'), new Uint8Array([4, 4, 0, 0, 0, 0, iptc.length >> 8, iptc.length & 255]), iptc, new Uint8Array(iptc.length & 1)]);
+    add(0xed, joined([latin('Photoshop 3.0', 1), blocks]));
+  }
+  return joined([jpeg.subarray(0, head), ...segments, jpeg.subarray(head)]);
+}
+
+async function decodeForRebuild(jxlBytes) {
+  let picture = await decode(jxlBytes, {format: 'auto', colorSpace: 'original', unpremultiplyAlpha: true});
+  const named = picture.colorEncoding || {};
+  const profile = picture.rgbaICC || picture.icc;
+  const icc = profile?.length && String.fromCharCode(...profile.subarray(16, 20)) === 'RGB ' ? profile : null;
+  const primaries = {srgb: 1, 'display-p3': 12, rec2020: 9}[named.primaries ?? 'srgb'];
+  const curve = named.transferFunction ?? 'srgb';
+  const plain = !profile?.length && curve === 'srgb' && (primaries === 1 || primaries === 12);
+  const gamma = !profile?.length && primaries === 1 && (curve === 'linear' ? 100000 : curve === 'gamma' ? Math.round(named.gamma * 100000) : 0);
+  const bright = !profile?.length && primaries && {pq: 16, hlg: 18}[curve];
+  const color = {icc, gamma, cicp: bright ? [primaries, bright] : plain && primaries === 12 ? [12, 13] : null, space: plain && primaries === 12 ? 'display-p3' : 'srgb'};
+  if (!(icc || plain || gamma || bright) || picture.data instanceof Float32Array) {
+    picture = await decode(jxlBytes, {format: 'uint16', colorSpace: 'srgb', unpremultiplyAlpha: true});
+    return {picture, color: {icc: null, space: 'srgb'}, pngOnly: false};
+  }
+  return {picture, color, pngOnly: Boolean(gamma || bright)};
 }
 
 function tagCodecError(error) {
@@ -82,6 +249,7 @@ async function encodeItem({url, mime, expectedSha256, makeFallback}) {
       }
       return {
         jxlBytes: ownBytes(packed.bytes),
+        jxlSha256: await sha256Hex(packed.bytes),
         kept: 'jpeg-bytes',
         hasAlpha: false,
         verified: true,
@@ -106,8 +274,7 @@ async function encodeItem({url, mime, expectedSha256, makeFallback}) {
       }
     }
 
-    const checkTarget = encoded.kept === 'pixels' ? {...encoded, fidelity: 'exact'} : encoded;
-    const check = await verify(blob, checkTarget);
+    const check = await verify(blob, encoded);
     if (!check || check.verified !== true) {
       throw new Error('Decoded JPEG XL verification failed');
     }
@@ -128,11 +295,13 @@ async function encodeItem({url, mime, expectedSha256, makeFallback}) {
 
     return {
       jxlBytes: ownBytes(encoded.bytes),
+      jxlSha256: await sha256Hex(encoded.bytes),
       kept: encoded.kept === 'pixels' ? 'pixels' : 'lossy',
       hasAlpha,
       verified: true,
       restoredSha256: '',
       fallbackBytes: fallbackBytes ? ownBytes(fallbackBytes) : null,
+      fallbackSha256: fallbackBytes ? await sha256Hex(fallbackBytes) : '',
       fallbackMime,
     };
   } catch (error) {
@@ -154,18 +323,15 @@ async function restoreItem({jxlUrl, kept, hasAlpha, expectedSha256}) {
     return {bytes: ownBytes(restored.bytes), mime: 'image/jpeg', ext: 'jpg', sha256};
   }
 
-  const decoded = await decode(jxlBytes, {format: 'uint8', colorSpace: 'srgb'});
-  const usePng = Boolean(hasAlpha || kept === 'pixels');
+  const {picture, color, pngOnly} = await decodeForRebuild(jxlBytes);
+  const parts = upright(await carried(jxlBytes));
+  const usePng = Boolean(hasAlpha || kept === 'pixels' || pngOnly || picture.data instanceof Uint16Array);
   const mime = usePng ? 'image/png' : 'image/jpeg';
   const ext = usePng ? 'png' : 'jpg';
-  const bytes = await pixelsToRaster(
-    decoded.data,
-    decoded.width,
-    decoded.height,
-    mime,
-    usePng ? undefined : 0.92
-  );
-  return {bytes: ownBytes(bytes), mime, ext, sha256: ''};
+  const bytes = usePng
+    ? await writePng(picture, color, parts)
+    : jpegWithParts(await pixelsToRaster(picture.data, picture.width, picture.height, mime, 0.92, color.space), color, parts);
+  return {bytes: ownBytes(bytes), mime, ext, sha256: await sha256Hex(bytes)};
 }
 
 self.onmessage = async ({data}) => {
@@ -332,6 +498,7 @@ async function convertAttachment(attachment, defaultMode) {
     const effectiveMode = attachment.mode || defaultMode;
     let fallbackBytes = null;
     let fallbackMime = '';
+    let fallbackSha256 = '';
     const needBrowserFallback = effectiveMode === 'space_saver' && attachment.originalMime !== 'image/jpeg';
 
     for (const item of attachment.items) {
@@ -350,6 +517,7 @@ async function convertAttachment(attachment, defaultMode) {
       if (makeFallback && encoded.fallbackBytes) {
         fallbackBytes = encoded.fallbackBytes;
         fallbackMime = encoded.fallbackMime;
+        fallbackSha256 = encoded.fallbackSha256;
       }
       await apiPostForm(
         {
@@ -361,6 +529,7 @@ async function convertAttachment(attachment, defaultMode) {
           has_alpha: encoded.hasAlpha ? '1' : '0',
           verified: encoded.verified ? '1' : '0',
           restored_sha256: encoded.restoredSha256 || '',
+          file_sha256: encoded.jxlSha256,
         },
         encoded.jxlBytes,
         item.jxlFile,
@@ -370,7 +539,7 @@ async function convertAttachment(attachment, defaultMode) {
 
     const fbExt = fallbackMime === 'image/png' ? 'png' : 'jpg';
     const finalized = await apiPostForm(
-      {action: 'finalize', id: attachment.id},
+      {action: 'finalize', id: attachment.id, file_sha256: fallbackSha256},
       fallbackBytes,
       fallbackBytes ? `fallback.${fbExt}` : undefined,
       fallbackMime || undefined
@@ -453,7 +622,7 @@ export async function restoreAttachmentById(id, onStep, switchToKeep = false) {
       expectedSha256: exactJpeg ? item.sha256 : '',
     });
     await apiPostForm(
-      {action: 'restore_item', id: att.id, key: item.key},
+      {action: 'restore_item', id: att.id, key: item.key, file_sha256: rebuilt.sha256},
       rebuilt.bytes,
       `restored.${rebuilt.ext}`,
       rebuilt.mime

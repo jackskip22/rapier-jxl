@@ -18,7 +18,7 @@ export default function jxl({addFilter, utils}) {
   return {
     options: {
       allowImageJxl: [true, Type.BOOLEAN],
-      imageJxlQuality: [70, Type.INT],
+      imageJxlQuality: [85, Type.INT],
       imageJxlEffort: [3, Type.INT],
       imageJxlRetainExif: [false, Type.BOOLEAN],
     },

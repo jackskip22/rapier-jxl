@@ -1,7 +1,8 @@
 import type {ImageResult} from './result.mjs';
 import type {UploadInput, UploadOptions, FitOptions, FitFidelity, PixelFidelity, PreparationInput, TextureInput, Bytes, OutputSize} from './types.mjs';
 export type UploadPreparationInput = Exclude<PreparationInput, TextureInput>;
-export type UploadFitOptions = Omit<FitOptions, 'effort' | 'firstRegion' | 'webgpu'> & {
+export type UploadFitOptions = Omit<FitOptions, 'effort' | 'firstRegion' | 'webgpu' | 'gainMap'> & {
+  gainMap?: UploadOptions['gainMap'];
   effort?: 1 | 2 | 3;
   firstRegion?: never;
   webgpu?: never};

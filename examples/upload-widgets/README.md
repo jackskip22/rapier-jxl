@@ -13,12 +13,14 @@ import * as FilePond from 'filepond';
 import jxl from './rapier-jxl/filepond.mjs';
 
 FilePond.registerPlugin(jxl);
-FilePond.create(input, {imageJxlQuality: 70});
+FilePond.create(input);
 ```
 
-Options: `allowImageJxl` (`true`), `imageJxlQuality` (`70`, and `100` keeps a JPEG so it restores exactly), `imageJxlEffort` (`3`),
+Options: `allowImageJxl` (`true`), `imageJxlQuality` (`85`), `imageJxlEffort` (`3`),
 `imageJxlRetainExif` (`false`). With a server, files are made smaller when their upload starts. For a form post,
 when they are added.
+
+The default is High, quality 85. Set `imageJxlQuality` to 75 (Medium) for smaller files, to 90 (Very high) for more, or to 100 to keep every pixel and restore a JPEG exactly.
 
 A runnable example is in `filepond-example/`. In a folder with this package and `filepond` installed, run
 `node node_modules/jpegxl/examples/upload-widgets/filepond-example/server.mjs`, open the address it prints and pick
@@ -54,5 +56,5 @@ const {file, code} = await shrink(picked); // file: the JPEG XL file, or the ori
 
 A Content Security Policy must allow `'wasm-unsafe-eval'`.
 
-The photo is turned upright by its Exif orientation, as the browser shows it. Exif is dropped unless kept by the
-option. Supported color descriptions are preserved. A file the encoder refuses is uploaded unchanged.
+The photo is turned upright by its Exif orientation, as the browser shows it. The date, camera and place are
+dropped unless kept by the option. A JPEG kept exactly holds its own. Supported color descriptions are preserved. A file the encoder refuses is uploaded unchanged.

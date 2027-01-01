@@ -35,9 +35,11 @@ Astro's own sharp service, unchanged.
 | `jxl()` option | Default | Meaning |
 | --- | --- | --- |
 | `effort` | `3` | 1 (fastest) to 9 (smallest). |
-| `quality` | `79` | Used when the component asks none. |
-| `jpeg` | `'pixels'` | `'exact'`: a JPEG shown at its own size with no `quality` keeps every byte. The file restores the original JPEG. |
+| `quality` | `85` | Used when the component asks none. |
+| `jpeg` | `'pixels'` | `'exact'`: a JPEG shown at its own size with no `quality` keeps every byte. The file restores the original JPEG. Any other image carries no date, camera or place. |
 | `maxPixels` | `12600000` on Workers | The largest picture a Worker reads on demand. Larger ones are served as they are. |
+
+The default is High, quality 85. Set `quality` to 75 (Medium) for smaller files, to 90 (Very high) for more, or to `'max'` for every pixel.
 
 Astro's build cache keeps each file. A new rapier-jxl version or a changed option makes new files.
 

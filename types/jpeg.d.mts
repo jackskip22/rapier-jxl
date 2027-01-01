@@ -7,7 +7,10 @@ export type {JPEGOptions, JobOptions, EncodedInput};
 export interface RecompressOptions extends JPEGOptions {
   gainMap?: boolean; }
 export const recompress: ResumableFunction<(input: EncodedInput | Blob, options?: RecompressOptions) => Promise<EncodedResult>>;
-export const restore: ResumableFunction<(input: EncodedInput | Blob, options?: JobOptions) => Promise<EncodedResult>>;
+export interface RestoreOptions extends JobOptions {
+  partial?: boolean;
+}
+export const restore: ResumableFunction<(input: EncodedInput | Blob, options?: RestoreOptions) => Promise<EncodedResult>>;
 export interface SmallerOptions extends JobOptions {
   quality?: number;
   subsampling?: '4:2:0' | '4:4:4';
@@ -30,7 +33,7 @@ export function smaller(input: EncodedInput | Blob | {data: Uint8Array | Uint8Cl
 export function prepare(): Promise<void>;
 export function supported(feature?: 'webgpu'): Promise<boolean>;
 
-export type {ImageJob, ImageVerb, Digest, ResultSource, ResultReason, ResultTransform, ResultFidelity, ResultMeasurement, ResultOtherDecoders, ImageResult, EncodedResult} from './result.mjs';
+export type {ImageJob, ImageVerb, Digest, ResultSource, ResultReason, ResultTransform, ResultFidelity, ResultMeasurement, ResultOtherDecoders, ResultOmitted, ResultOmittedItem, ImageResult, EncodedResult} from './result.mjs';
 
 export function configure(settings?: Omit<CodecConfig, 'webgpu' | 'helpers'>): void;
 export function close(): Promise<void>;

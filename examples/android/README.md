@@ -1,6 +1,6 @@
 # rapier-jxl in Android
 
-Pick a photo or share one into the app. Encode at quality 80, effort 3, save a `.jxl` with the system picker, and share it.
+Pick a photo or share one into the app. Encode at the default quality, effort 3, save a `.jxl` with the system picker, and share it.
 The second action recompresses a JPEG, restores it, and compares the original and restored SHA-256 in Kotlin.
 The third turns videos into animated JPEG XL: every frame the WebView plays, each with its own time.
 
@@ -38,17 +38,17 @@ Android packages `.mjs`, `.html`, and `.json` assets ZIP-compressed inside the A
 
 | Asset | Uncompressed bytes | Compressed (Deflate-9) | Brotli-11 |
 | --- | ---: | ---: | ---: |
-| `animation.mjs` (photos and video worker) | 2,295,123 | 876,242 | 713,129 |
-| `animation.browser.mjs` (reads video frames) | 77,159 | 27,722 | 24,639 |
-| `jpeg.mjs` (recompress and restore) | 737,237 | 299,468 | 235,685 |
-| Page, worker, headers, and license | 12,713 | 5,091 | 4,180 |
-| Total encoder assets (all CPU architectures) | 3,122,232 | 1,208,523 | 977,633 |
+| `animation.mjs` (photos and video worker) | 2,566,401 | 978,260 | 805,305 |
+| `animation.browser.mjs` (reads video frames) | 88,716 | 31,118 | 27,546 |
+| `jpeg.mjs` (recompress and restore) | 801,197 | 323,893 | 258,881 |
+| Page, worker, headers, and license | 13,803 | 5,139 | 4,191 |
+| Total encoder assets (all CPU architectures) | 3,470,117 | 1,338,410 | 1,095,923 |
 
-If your app needs fewer actions, copy fewer modules: photos only with `jpegxl/upload` adds 463 KB of compressed assets, photos plus exact JPEG restore adds 763 KB, and photos plus video without JPEG restore adds 904 KB. Run `node prepare-assets.mjs` to measure your package. `build/encoder-assets.json` records every hash and compressed byte count.
+If your app needs fewer actions, copy fewer modules: photos only with `jpegxl/upload` adds 517 KB of compressed assets, photos plus exact JPEG restore adds 841 KB, and photos plus video without JPEG restore adds 1,009 KB. Run `node prepare-assets.mjs` to measure your package. `build/encoder-assets.json` records every hash and compressed byte count.
 
 ### Compared with `awxkee/jxl-coder`
 
-These encoder assets come to **1.21 MB** compressed (0.98 MB Brotli) once across every CPU architecture (`arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`), excluding the tiny Kotlin activity and `androidx.webkit` classes.
+These encoder assets come to **1.34 MB** compressed (1.10 MB Brotli) once across every CPU architecture (`arm64-v8a`, `armeabi-v7a`, `x86`, and `x86_64`), excluding the tiny Kotlin activity and `androidx.webkit` classes.
 
 By comparison, [`awxkee/jxl-coder`](https://github.com/awxkee/jxl-coder) bundles native `.so` binaries per ABI inside its published Maven Central release AARs:
 

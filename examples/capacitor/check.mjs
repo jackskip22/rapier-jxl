@@ -53,7 +53,7 @@ try {
       let expected, restoredSha256 = null;
       if (operation === 'photo') {
         const {encode, close} = await import('/package/dist/upload.browser.mjs');
-        expected = (await encode(new File([original], name, {type: 'image/jpeg'}), {effort: 3, fidelity: {quality: 80}})).bytes;
+        expected = (await encode(new File([original], name, {type: 'image/jpeg'}), {effort: 3})).bytes;
         await close();
       } else {
         const {recompress, restore, close} = await import('/package/dist/jpeg.browser.mjs');

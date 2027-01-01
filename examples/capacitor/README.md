@@ -1,6 +1,6 @@
 # rapier-jxl in Capacitor
 
-Choose a photo to encode at quality 80, effort 3, or recompress a JPEG and check its restored SHA-256.
+Choose a photo to encode at the default quality, effort 3, or recompress a JPEG and check its restored SHA-256.
 The encoder runs in web workers. Only Capacitor's [Filesystem](https://capacitorjs.com/docs/apis/filesystem) plug-in writes the file. No codec bridge.
 Install Node 22.12 or newer and Android Studio, then run `npm install` here.
 Run `JXL_PACKAGE=/absolute/path/to/built-package npm run build`. An installed package's example finds its package automatically.

@@ -6,7 +6,7 @@ import type {Metadata, BrotliCodec as CoreBrotliCodec} from './codec/metadata.mj
 import type {ContainerInspection, ReframeOptions} from './codec/container-advanced.mjs';
 import type {Animation as CoreAnimation} from './codec/animation.mjs';
 import type {FormatRequest, FormatOptions} from './format.mjs';
-export type {ImageJob, ImageVerb, Digest, ResultSource, ResultReason, ResultTransform, ResultFidelity, ResultMeasurement, ImageResult, EncodedResult} from './result.mjs';
+export type {ImageJob, ImageVerb, Digest, ResultSource, ResultReason, ResultTransform, ResultFidelity, ResultMeasurement, ResultOtherDecoders, ResultOmitted, ResultOmittedItem, ImageResult, EncodedResult} from './result.mjs';
 
 export interface Float16Samples extends ArrayBufferView { readonly [Symbol.toStringTag]: 'Float16Array'; readonly length: number; [index: number]: number; }
 export type Samples = Uint8Array | Uint8ClampedArray | Uint16Array | Float16Samples | Float32Array;
@@ -107,15 +107,44 @@ export interface SampleDescription {
 type Described = {[K in keyof SampleDescription]?: never};
 type Handed = {
   transfer?: true | undefined};
+export interface GainMapChannel {
+  gainMapMin: number;
+  gainMapMax: number;
+  gamma: number;
+  baseOffset: number;
+  alternateOffset: number;
+}
+export interface GainMapMetadata {
+  baseHdrHeadroom: number;
+  alternateHdrHeadroom: number;
+  useBaseColorSpace?: boolean;
+  channels: readonly [GainMapChannel] | readonly [GainMapChannel, GainMapChannel, GainMapChannel];
+}
+export type AppleGainMapMetadata =
+  | { format: 'apple'; headroom: number; maker33?: never; maker48?: never }
+  | { format: 'apple'; maker33: number; maker48: number; headroom?: never };
+export interface GainMapInput {
+  data: Uint8Array | Uint8ClampedArray;
+  width: number;
+  height: number;
+  metadata: Uint8Array | GainMapMetadata | AppleGainMapMetadata;
+  alternativeColorEncoding?: ColorEncoding;
+  alternativeICC?: Uint8Array;
+}
 export interface Region { x: number; y: number; width: number; height: number; }
 export type ReadAs = 'srgb' | 'display-p3';
 type PixelEncoding = {
   fidelity?: PixelFidelity};
 type MeasuredEncoding = {
   fidelity: MeasuredFidelity};
-type EncodingExecution = JobOptions & Described & Handed & {
+interface Kept {
+  metadata?: boolean;
+  location?: boolean;
+  original?: Blob | Uint8Array | ArrayBuffer;
+}
+type EncodingExecution = JobOptions & Described & Handed & Kept & {
   jpeg?: 'pixels';
-  gainMap?: boolean;
+  gainMap?: boolean | GainMapInput;
   effort?: Effort;
   progressive?: boolean;
   readAs?: ReadAs;
@@ -134,7 +163,7 @@ export type VariantRequest = OutputSize & {  effort?: Effort;   progressive?: bo
 );
 export type VariantsOptions = StillEncoding & {
   outputs: readonly VariantRequest[]};
-export type UploadOptions = JobOptions & Described & Handed & {
+export type UploadOptions = JobOptions & Described & Handed & Kept & {
   jpeg?: 'pixels';
   gainMap?: boolean;
   fidelity?: PixelFidelity;
@@ -146,7 +175,7 @@ type Animation = Omit<CoreAnimation, 'frames'> & {
   frames: readonly CoreAnimation['frames'][number][] | AsyncIterable<CoreAnimation['frames'][number]> | Iterable<CoreAnimation['frames'][number]>};
 export type AnimationInput = Animation & Omit<SampleDescription, 'orientation' | 'extraChannels'> &
   {orientation?: never; extraChannels?: never};
-export type AnimationOptions = JobOptions & Described & Handed & {
+export type AnimationOptions = JobOptions & Described & Handed & Kept & {
   fidelity?: PixelFidelity;
   effort?: Effort;
   webgpu?: 'required' | false};
@@ -208,7 +237,8 @@ export interface ImageHeader {
 export type HeaderOptions = Omit<InspectOptions, 'details' | 'decompress' | 'maxMetadataBytes'>;
 type Edits = {
   compression?: 'auto' | 'brotli';
-  compress?: BrotliCodec | undefined; exif?: ArrayBufferView | null; xmp?: string | ArrayBufferView | null; jumb?: ArrayBufferView | readonly ArrayBufferView[] | null} &
+  compress?: BrotliCodec | undefined; exif?: ArrayBufferView | null; xmp?: string | ArrayBufferView | null; jumb?: ArrayBufferView | readonly ArrayBufferView[] | null;
+  orientation?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8} &
   Pick<ReframeOptions, 'chunkSize' | 'fragmentOrder' | 'minorVersion' | 'frameStarts' | 'allowBufferedFrameEnds' | 'iccBitLength' | 'extended' | 'level'>;
 export type EditChanges = {[K in keyof Edits]-?: Edits & {[P in K]-?: Exclude<Edits[P], undefined>}}[keyof Edits] &
   {maxInputBytes?: number; maxBoxes?: number};

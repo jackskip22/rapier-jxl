@@ -56,17 +56,19 @@ is encoded at `fidelity` like a PNG. A JPEG with no width stays exact.
 
 - **JPEG without a width or `read`**: kept exactly. The JPEG XL file restores the original JPEG exactly,
   and needs no decoder at build time.
-- **PNG**: encoded at `fidelity` (default `{quality: 90}`), or `'exact'` for screenshots and diagrams.
+- **PNG**: encoded at `fidelity` (default `{quality: 85}`), or `'exact'` for screenshots and diagrams.
 - **JPEG with a width or `read`**: encoded at `fidelity`. A width uses rapier-jxl's decoder. `read` supplies your own.
+
+The default is High, quality 85. Set `fidelity: {quality: 75}` (Medium) for smaller files, `{quality: 90}` (Very high) for more, or `'exact'` for every pixel.
 
 ## Options
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `fidelity` | `{quality: 90}` | As rapier-jxl's `encode`: `'exact'` or `{quality}` from 1 to 100. JPEGs stay exact unless a width or `read` is set. |
+| `fidelity` | `{quality: 85}` | As rapier-jxl's `encode`: `'exact'` or `{quality}` from 1 to 100. JPEGs stay exact unless a width or `read` is set. |
 | `effort` | `3` | 1 to 9. Higher efforts spend more time searching for smaller files. |
 | `folder` | none | Folders whose JPEG and PNG files each get a `.jxl` beside them, named as Vite names the original (`hero-B2x.jpg` gets `hero-B2x.jxl`). The public folder too. |
-| `read` | none | `(bytes, file) => ({width, height, data})`: decodes any source. JPEGs are then encoded at `fidelity`. |
+| `read` | none | `(bytes, file) => ({width, height, data})`: decodes any source. JPEGs are then encoded at `fidelity`. The date, camera and place do not come along. |
 | `cache` | `true` | Keeps each file in Vite's cache folder, keyed by the source, these options and the rapier-jxl version. |
 
 `folder` suits a server that picks the file by the browser's `Accept: image/jxl` header, or a `<picture>` whose

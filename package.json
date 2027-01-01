@@ -1,6 +1,6 @@
 {
  "name": "jpegxl",
- "version": "9.1.0",
+ "version": "9.2.0",
  "type": "module",
  "license": "MIT",
  "description": "JPEG XL encoder and decoder in WebAssembly for browsers, Node and Cloudflare Workers, with no native dependencies. Page captures with exact text, fast uploads, animation, lossless JPEG recompression.",
@@ -130,6 +130,10 @@
    "browser": "./dist/jpeg.browser.mjs",
    "import": "./dist/jpeg.mjs"
   },
+  "./restore": {
+   "types": "./types/restore.d.mts",
+   "import": "./dist/restore.mjs"
+  },
   "./metadata": {
    "types": "./types/metadata.d.mts",
    "node": "./dist/metadata.node.mjs",
@@ -256,6 +260,7 @@
   "./format": "./dist/format.browser.mjs",
   "./decode": "./dist/decode.browser.mjs",
   "./jpeg": "./dist/jpeg.browser.mjs",
+  "./restore": "./dist/restore.mjs",
   "./metadata": "./dist/metadata.mjs",
   "./hdr": "./dist/hdr.mjs",
   "./polyfill": "./dist/polyfill.mjs",
@@ -286,19 +291,19 @@
   "10": {
    "effort": 7,
    "fidelity": {
-    "quality": 90
+    "quality": 85
    }
   },
   "encode": {
    "effort": 7,
    "fidelity": {
-    "quality": 90
+    "quality": 85
    }
   },
   "upload": {
    "effort": 3,
    "fidelity": {
-    "quality": 90
+    "quality": 85
    }
   },
   "capture": {
@@ -308,27 +313,28 @@
   "animation": {
    "effort": 7,
    "fidelity": {
-    "quality": 90
+    "quality": 85
    }
   },
   "jpeg": {
    "effort": 7
   },
   "helpers": {
-   "count": 0
+   "count": "device",
+   "most": 3
   },
   "products": {
    "cli": {
     "effort": 7,
     "fidelity": {
-     "quality": 90
+     "quality": 85
     },
     "helpers": 0
    },
    "editor": {
     "effort": 7,
     "fidelity": {
-     "quality": 90
+     "quality": 85
     },
     "jpeg": {
      "effort": 7
@@ -342,20 +348,20 @@
     "fast": {
      "effort": 3,
      "fidelity": {
-      "quality": 90
+      "quality": 85
      }
     },
     "small": {
      "effort": 7,
      "fidelity": {
-      "quality": 90
+      "quality": 85
      }
     }
    },
    "emdash": {
     "effort": 7,
     "fidelity": {
-     "quality": 90
+     "quality": 85
     }
    },
    "wordpress": {
@@ -382,13 +388,13 @@
    "vscode": {
     "effort": 7,
     "fidelity": {
-     "quality": 90
+     "quality": 85
     }
    },
    "figma": {
     "effort": 3,
     "fidelity": {
-     "quality": 90
+     "quality": 85
     }
    },
    "workers": {

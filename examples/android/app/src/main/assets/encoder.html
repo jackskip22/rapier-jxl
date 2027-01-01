@@ -52,7 +52,7 @@ addEventListener('message', event => {
     const animate = async (job, bytes) => {
       try {
         const {encode} = await loadAnimationBrowser();
-        const result = await encode(new Blob([bytes], {type: job.mime}), {effort: 3, fidelity: {quality: 80},
+        const result = await encode(new Blob([bytes], {type: job.mime}), {effort: 3,
           onProgress: value => say({type: 'progress', id: job.id, stage: 'video', progress: value})});
         if (!result.bytes) throw refusal(result.reason.code, result.reason.message);
         const out = result.bytes.slice().buffer;

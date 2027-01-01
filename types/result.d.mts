@@ -1,6 +1,6 @@
 import type {Bytes, EncodeOptions, ErrorCode, Fidelity, FitFidelity, FitOptions, JobOptions, ReadAs, VariantsOptions} from './types.mjs';
 import type {CaptureCompleteOptions} from './capture-complete.mjs';
-import type {RecompressOptions} from './jpeg.mjs';
+import type {RecompressOptions, RestoreOptions} from './jpeg.mjs';
 
 export type ImageJob =
   | {readonly verb: 'encode'; readonly options?: EncodeOptions}
@@ -8,7 +8,7 @@ export type ImageJob =
   | {readonly verb: 'fit'; readonly options: FitOptions}
   | {readonly verb: 'variants'; readonly options: VariantsOptions}
   | {readonly verb: 'recompress'; readonly options?: RecompressOptions}
-  | {readonly verb: 'restore'; readonly options?: JobOptions};
+  | {readonly verb: 'restore'; readonly options?: RestoreOptions};
 export type ImageVerb = ImageJob['verb'];
 
 type OutputFidelity = Fidelity | ({readonly maxError: number} &
@@ -28,14 +28,14 @@ export interface ResultTransform {readonly width: number; readonly height: numbe
 export type ResultMeasurement = ({
   readonly score: number;
   readonly domain: 'encoder-reconstruction' | 'decoded-output';
-  readonly view?: 'pu21' | 'without-noise';
+  readonly view?: 'display' | 'without-noise' | 'pu21';
   readonly region?: {readonly x: number; readonly y: number; readonly width: number; readonly height: number};
 } & (
   {readonly metric: 'ssimulacra2' | 'unified-jod'; readonly floor?: number; readonly limit?: never} |
   {readonly metric: 'unified-look'; readonly scale: string; readonly floor?: number; readonly limit?: never} |
   {readonly metric: 'max-error'; readonly limit?: number; readonly floor?: never}
 )) |
-  ({readonly domain: 'predicted'; readonly floor: number; readonly view?: 'pu21' | 'without-noise'; readonly score?: never; readonly limit?: never; readonly region?: never} & (
+  ({readonly domain: 'predicted'; readonly floor: number; readonly view?: 'display' | 'without-noise' | 'pu21'; readonly score?: never; readonly limit?: never; readonly region?: never} & (
     {readonly metric: 'ssimulacra2'; readonly scale?: never} |
     {readonly metric: 'unified-look'; readonly scale: string}
   ));
@@ -55,6 +55,27 @@ interface ResultDescription<F = ResultFidelity> {
   readonly textMarks?: 'skipped';
   readonly unproved?: readonly {readonly frame: number; readonly done: 'raised' | 'exact file'}[];
   readonly usedWebGPU?: boolean;
+  readonly omitted?: readonly ResultOmitted[];
+}
+export type ResultOmittedItem =
+  | 'gain-map'
+  | 'auxiliary-image'
+  | 'exif'
+  | 'xmp'
+  | 'jumbf'
+  | 'color-profile'
+  | 'hdr-metadata'
+  | 'frame-names'
+  | 'preview'
+  | 'timecodes'
+  | 'live-photo-video'
+  | 'location'
+  | 'metadata'
+  | 'see-through-colors';
+export interface ResultOmitted {
+  readonly item: ResultOmittedItem;
+  readonly status: 'lost' | 'jpeg-bytes-only';
+  readonly reason: string;
 }
 export interface ResultOtherDecoders {
   readonly missing: number;

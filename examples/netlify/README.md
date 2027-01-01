@@ -18,7 +18,7 @@ npx jpegxl add netlify
   package = "./netlify/plugins/rapier-jxl"
   # [plugins.inputs]
   # effort = 3       # 1 (fastest) to 9 (smallest)
-  # quality = 90     # PNG files; JPEG files are kept exactly
+  # quality = 85     # PNG files, High. 75 is Medium and 90 is Very high. JPEG files are kept exactly
   # exact = true     # PNG files exactly: screenshots, diagrams
 ```
 

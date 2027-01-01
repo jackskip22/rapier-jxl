@@ -123,7 +123,7 @@ async function transform(input, options, config, logger) {
         return {data: bytes(await recompress(input, {effort, maxPixels}), options.src), format: 'jxl'};
     }
     const fidelity = {quality: asked(options.quality) ?? quality};
-    if (images) return {data: bytes(await encode(new Blob([await through(images, input, options, 'image/png')], {type: 'image/png'}), {effort, maxPixels, fidelity}), options.src), format: 'jxl'};
+    if (images) return {data: bytes(await encode(new Blob([await through(images, input, options, 'image/png')], {type: 'image/png'}), {effort, maxPixels, fidelity, metadata: false}), options.src), format: 'jxl'};
     const png = source === 'png' && !options.background && pngSize(input);
     if (png) {
       let width = null;
@@ -138,7 +138,7 @@ async function transform(input, options, config, logger) {
       }
       if (width !== null) {
         const blob = new Blob([input], {type: 'image/png'});
-        const result = width < png.width ? (await variants(blob, {effort, maxPixels, fidelity, outputs: [{width}]}))[0] : await encode(blob, {effort, maxPixels, fidelity});
+        const result = width < png.width ? (await variants(blob, {effort, maxPixels, fidelity, metadata: false, outputs: [{width}]}))[0] : await encode(blob, {effort, maxPixels, fidelity, metadata: false});
         return {data: bytes(result, options.src), format: 'jxl'};
       }
     }

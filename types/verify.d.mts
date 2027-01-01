@@ -10,7 +10,8 @@ export interface VerifyProtection {
   readonly mask?: Uint8Array;
 }
 export type VerifyOptions = Pick<JobOptions, 'signal' | 'onProgress' | 'maxPixels'> & {
-  protection?: VerifyProtection};
+  protection?: VerifyProtection;
+  original?: Blob | Uint8Array | ArrayBuffer};
 export interface ProtectionEvidence {
   readonly digest: Digest;
   readonly pixels: number;
@@ -49,14 +50,15 @@ interface VerificationDetails {
   readonly arithmetic?: 'binary64';
   readonly libjxlScore?: number;
   readonly unchecked?: readonly {readonly metric: 'ssimulacra2' | 'max-error' | 'unified-look' | 'unified-jod'; readonly region?: {readonly x: number; readonly y: number; readonly width: number; readonly height: number}}[];
-  readonly view?: 'pu21' | 'without-noise';
+  readonly view?: 'display' | 'without-noise';
   readonly decodedScore?: number;
-  readonly notChecked?: 'noise';
+  readonly notChecked?: 'noise' | 'original';
   readonly floor?: number;
   readonly limit?: number;
   readonly colorScope?: 'opaque';
   readonly domain?: 'decoded-output';
   readonly targetOrigin?: 'explicit' | 'quality-prediction';
+  readonly floorClaimed?: false;
 }
 export interface VerificationReceipt extends VerificationDetails {
   readonly source: ResultSource;

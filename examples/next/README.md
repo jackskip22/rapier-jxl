@@ -12,7 +12,7 @@ npx jpegxl add next
 
 `add next` copies the image builder, proxy, loader, and shared helpers into the project. It adds `public/_jxl/` to `.gitignore` and updates:
 
-- `package.json`: `"postbuild": "node rapier-jxl-next.mjs"`. After `npm run build`, it writes one JPEG XL file per width
+- `package.json`: `"postbuild": "node rapier-jxl-next.mjs"`. After `npm run build`, it writes one JPEG XL file per width and quality
   next/image asks for, for every JPEG and PNG in `public/` and every image the app imports, under `public/_jxl/`.
   Rapier-jxl reads and resizes each width itself, in linear light. A full-size JPEG restores exactly.
 - `proxy.js` (Next 16) or `middleware.js` (Next 15): next/image's requests from a browser that sends
@@ -24,7 +24,7 @@ export {jxlProxy as proxy} from './rapier-jxl-next-proxy.mjs';
 export const config = {matcher: '/_next/image'};
 ```
 
-Options go on the postbuild line: `node rapier-jxl-next.mjs --quality 80 --effort 5`. The default is quality 67 at effort 3.
+The default is the quality `next/image` asks for, 75 (Medium) unless `images.qualities` lists others, one file for each. Set `--quality 85` (High) or `--quality 90` (Very high) on the postbuild line to make every file at that quality for more, or `--quality 100` for every pixel. `--effort 7` makes smaller files more slowly.
 
 ## Where it runs
 

@@ -5,75 +5,37 @@
 [![license](https://img.shields.io/npm/l/jpegxl)](https://github.com/jackskip22/rapier-jxl/blob/main/LICENSE)
 [![types](https://img.shields.io/npm/types/jpegxl)](https://www.npmjs.com/package/jpegxl)
 
-JPEG XL in WebAssembly + JS with optional WebGPU & parallel workers. Brotli: ~60 KB exact capture, ~413 KB complete capture, ~385 KB upload, ~584 KB full Rapier image encoder. HDR, metadata, lossless JPEG, video/GIF to animation, resumable edge encode, serve, polyfill & decode. Auto quality, exact text. CLI & npx jpegxl add: 22 platforms. No dependencies. MIT.
+JPEG XL for websites, servers and apps
 
-rapier-jxl is the encoder inside the [rapier.website](https://rapier.website) open source Markdown editor, drawing and painting app. Rapier is also a free [Android app](https://play.google.com/store/apps/details?id=app.rapier&referrer=utm_source%3Djxl-readme) that opens and converts JPEG XL images.
+- **Screenshots:** text is kept exact from quality 90 while surrounding images are still compressed.
+- **JPEGs:** about 18% smaller, lossless, and the original JPEG can be restored from the .JXL file.
+- **GIFs and videos:** animated JPEG XL with every frame at its time.
+- **Photos:** at the same look 38–42% smaller than JPEG, 33–40% smaller than WebP and 18–24% smaller than AVIF.
+- **Compared to the reference encoder:** 14–17% smaller than libjxl's best lossy encoding at the same SSIMULACRA 2 score, in less processor time.
+- **Lossless:** 1.5% smaller than libjxl's maximum (Effort 11) and about 16 times faster.
 
-rapier-jxl is also used by [SnapDOM's official JPEG XL plugin](https://snapdom.dev/plugins/jxl/), the [EmDash JPEG XL Image Optimizer plugin](https://plugins.emdashcms.com/plugins/@rapier.website/jxl), the [JPEG XL plugin for Obsidian](https://obsidian.md/plugins?id=jpeg-xl) and the [JPEG XL plugin for VS Code](https://marketplace.visualstudio.com/items?itemName=rapier.jxl). Try it in your browser at [rapier.website/jxl](https://rapier.website/jxl), or get [JPEG XL Converter for Windows](https://apps.microsoft.com/detail/9N1WNXSD3Z1H) from the Microsoft Store.
+It runs in browsers, Node, Deno, Bun and Workers, and in Android, iOS and desktop apps with no native code. No dependencies, MIT.
+
+[Try it in your browser](https://rapier.website/jxl) · [Measurements](https://github.com/jackskip22/rapier-jxl/blob/main/bench/README.md)
+
+## Start
 
 ```sh
+npx jpegxl photo.png        # photo.jxl beside it
+npx jpegxl photos/ --out dist/
 npm install jpegxl
 ```
 
-ESM, Node 22.3+. From CommonJS: `await import('jpegxl/rapier')`.
+```ts
+import {writeFile} from 'node:fs/promises';
+import {encode} from 'jpegxl/rapier';
 
-## Modules
-
-| Module | For | Brotli |
-| --- | --- | --- |
-| `jpegxl/rapier` | Photos and screenshots, efforts 6–9 (exact 2–9), the encoder inside Rapier | about 584 KB |
-| `jpegxl/max` | Every still image feature, efforts 1–10 | 764 KB |
-| `jpegxl/upload` | Fast uploads in the browser, efforts 1–3 | 385 KB |
-| `jpegxl/capture` | Exact screenshots | 60 KB |
-| `jpegxl/capture-complete` | Screenshots with lossy photos and automatically exact text | 413 KB |
-| `jpegxl/animation` | Videos, GIFs and frames to animated JPEG XL | 715 KB |
-| `jpegxl/format` | Codestream features | 727 KB |
-| `jpegxl/jpeg` | JPEG recompression that restores exactly, and smaller JPEGs that stay JPEG | 236 KB |
-| `jpegxl/decode` | Pixels, animation frames, regions and extra channels | 140 KB |
-| `jpegxl/verify` | A file checked against its source | 93 KB |
-| `jpegxl/serve` | JPEG XL served by `Accept` | 76 KB |
-| `jpegxl/resumable` | Encodes across short edge requests | 65 KB |
-| `jpegxl/metadata` | Headers, Exif, XMP and smaller sizes from a progressive file | 76 KB |
-| `jpegxl/polyfill` | JPEG XL in any browser, animated included | 25 KB |
-| `jpegxl/hdr` | OpenEXR and Radiance files | 14 KB |
-
-## Efforts
-
-| Effort | Use |
-| --- | --- |
-| 1 | Live previews |
-| 2–3 | Uploads in the browser |
-| 4–6 | Quick batch jobs |
-| 7 (default) | Photos and screenshots |
-| 8–9 | Smaller files from a build step or server |
-| 10 | The smallest files, when time does not matter (`jpegxl/max`) |
-
-Effort numbers differ between encoders. Compare them by the time each takes to reach the file size you need.
-
-Efforts 7 to 9 make files about 5–11% smaller than libjxl 0.13.0 at the same look, from quality 90 to 98, over 81 photos, 57 of them never used in tuning. [Measurements](https://github.com/jackskip22/rapier-jxl/blob/main/bench/README.md#efforts-7-to-9-on-81-photos)
-
-Lossless effort 10 makes files about 1.3% smaller than libjxl's maximum, effort 11, and is about 15 times faster, over 81 photos, 57 of them never used in tuning. It needs no GPU, so it suits headless use.
-
-Lossy effort 10 makes photos about 9% smaller than libjxl's maximum at the same SSIMULACRA 2 score and about 13% smaller at the same ColorVideoVDP look, over 81 photos from quality 90 to 98. It takes about 30 times as long. [Measurements](https://github.com/jackskip22/rapier-jxl/blob/main/bench/README.md#effort-10-on-the-same-photos))
-
-## Visual lexer and the Rapier Meter
-
-The visual lexer is a 2 KB neural network trained on many photos to predict how effort 9's slow search would encode an image. Efforts 4 to 6 use its prediction in place of the slow search. Three smaller models, about 1 KB together, are trained against an exhaustive search and steer the search at efforts 9 and 10.
-
-The Rapier Meter is a small model of the human eye for measuring quality, built on ColorVideoVDP's published contrast sensitivity and masking, scaled to read like SSIMULACRA 2 but faster.
-
-## Command line
-
-```sh
-npx jpegxl photo.png                   # photo.jxl alongside
-npx jpegxl scan.jpg                    # lossless: JPEG restores exactly
-npx jpegxl photos/ --out dist/         # every PNG, JPEG, GIF, HDR and EXR in the folder
-npx jpegxl hero.png --max-bytes 100KB  # best quality that fits
-npx jpegxl scan.jxl --out back/        # back/scan.jpg, original JPEG
-npx jpegxl site dist/                  # static site: .jxl files and <picture> in HTML
+const picture = {data: new Uint8Array([240, 120, 40, 255]), width: 1, height: 1};
+const {bytes} = await encode(picture, {fidelity: {quality: 90}});
+await writeFile('picture.jxl', bytes);
 ```
 
-Options: `--quality 1–100` (default 90), `--effort 1–10` (default 7), `--max-bytes`, `--out`, `--keep-extension`, `--exact`, `--jpeg-pixels`, `--jobs`, `--verify`, `--restore`, `--json`. `--keep-extension` writes names such as `photo.jpg.jxl`. Effort 10 cannot be combined with `--max-bytes`. Exact JPEG recompression runs up to effort 10 in the CLI and `jpegxl/max` (1–9 in `jpegxl/jpeg`). Folder runs skip verified outputs and pick up where they stopped. A different file is never replaced. WebP and AVIF need a runtime with `createImageBitmap` and `OffscreenCanvas`, or convert them to PNG first.
+`encode` takes pixels, `ImageData`, a canvas, an `ImageBitmap`, a `VideoFrame` or a `Blob`, in 8 or 16 bits or HDR floats.
 
 ## Add it to your project
 
@@ -81,15 +43,40 @@ Options: `--quality 1–100` (default 90), `--effort 1–10` (default 7), `--max
 npx jpegxl add <place>
 ```
 
-Places: `emdash`, `wordpress`, `payload`, `astro`, `vite`, `void`, `webpack`, `next`, `netlify`, `workers`, `r2`, `agents`, `apache`, `nginx`, `caddy`, `android`, `ios`, `flutter`, `expo`, `capacitor`, `electron`, `tauri`. It works from the installed package (EmDash, Payload and Astro install what they need), `--dry-run` shows what it would change, and `npx jpegxl remove <place>` undoes it.
+| Place | What it does |
+| --- | --- |
+| [`emdash`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/emdash) | Checked JPEG XL copies of your library, with settings in **Plugins** |
+| [`wordpress`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/wordpress) | Converts each upload in your browser, nothing to install on the server |
+| [`payload`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/payload) | A JPEG XL beside every upload and size |
+| [`astro`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/astro) | `<Picture formats={['jxl', 'webp']} />` |
+| [`next`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/next) | `<Image>` serves JPEG XL, no component changes |
+| [`vite`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/vite), [`webpack`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/webpack), [`void`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/void) | `import hero from './hero.jpg?jxl'` |
+| [`netlify`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/netlify) | A JPEG XL copy of every JPEG and PNG after each build |
+| [`workers`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/workers) | A Cloudflare Worker in front of your site |
+| [`r2`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/r2) | A JPEG XL beside every picture put in a bucket |
+| [`agents`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/agents) | Five JPEG XL tools for a Cloudflare Agents project |
+| `apache`, `nginx`, `caddy` | `.jxl` files served beside the originals |
+| [`android`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/android), [`ios`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/ios), [`flutter`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/flutter), [`expo`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/react-native), [`capacitor`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/capacitor) | The encoder inside your app, offline |
+| [`electron`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/electron), [`tauri`](https://github.com/jackskip22/rapier-jxl/tree/main/examples/tauri) | The browser files in your app's window |
 
-## Android
+JPEG XL is served to compatible browsers and others get the original instead. `--dry-run` shows what would change, and `npx jpegxl remove <place>` undoes it.
 
-```sh
-npx jpegxl add android
+<details>
+<summary>iOS and macOS</summary>
+
+```swift
+import RapierJXL
+
+let codec = JXLCodec()
+let jxl = try await codec.encode(photo, quality: 80, effort: 3)   // Data (or UIImage on iOS) in, JPEG XL out
+let small = try await codec.recompress(jpeg: jpegData)            // the same JPEG back with restore
+let clip = try await codec.animate(video: movieURL)               // every frame, each with its time
 ```
 
-The same files run in an Android app with no native code. A hidden WebView runs the encoder in a worker, offline from the app's assets, and Kotlin passes files over a binary message port. It works on every processor with no NDK and no Internet permission. The encoder's files add about 1.2 MB to the APK.
+</details>
+
+<details>
+<summary>Android</summary>
 
 ```js
 // assets/encoder.mjs, the WebView's worker
@@ -103,28 +90,121 @@ onmessage = async ({data: {bytes, mime, jpegBytes}}) => { // from Kotlin's messa
 };
 ```
 
-The [Android example](https://github.com/jackskip22/rapier-jxl/tree/main/examples/android) is one activity: pick or share a photo, save or share the `.jxl`, and recompress a JPEG with the restored file's SHA-256 checked in Kotlin. Android 8.0 or newer, WebView 116 or newer. The [Capacitor example](https://github.com/jackskip22/rapier-jxl/tree/main/examples/capacitor) uses the same modules unchanged.
+Android 8.0 or newer, WebView 116 or newer. No NDK and no Internet permission.
 
-## iOS and macOS
+</details>
+
+<details>
+<summary>Flutter</summary>
+
+```dart
+import 'package:rapier_jxl/rapier_jxl.dart';
+
+final codec = JXLCodec();
+final jxl = await codec.encode(photoBytes, quality: 80, effort: 3);
+final clip = await codec.animateVideo(mp4Bytes, type: 'video/mp4');
+```
+
+Android 8.0, iOS 16.4 and macOS 13.3 or newer.
+
+</details>
+
+<details>
+<summary>React Native and Expo</summary>
+
+```tsx
+const App = () => <JXLProvider><Screen /></JXLProvider>;
+const jxl = useJXL(); // in Screen
+const out = await jxl.encode(photo, {quality: 80, effort: 3});
+```
+
+Works in Expo managed apps and Expo Go.
+
+</details>
+
+<details>
+<summary>Static sites</summary>
 
 ```sh
-npx jpegxl add ios
+npx jpegxl site dist/
 ```
 
-The same files run on macOS or iOS with no native code. A Swift package runs the encoder in a hidden WKWebView offline, with cancelable async calls. It needs no compiling, no libjxl and no binary frameworks.
+Converts the folder's images and writes `<picture>` into each HTML file. `--dry-run` lists what it would change.
 
-The [iOS example](https://github.com/jackskip22/rapier-jxl/tree/main/examples/ios) encodes photos, recompresses JPEGs losslessly and turns videos into animated JPEG XL.
+</details>
 
-```swift
-import RapierJXL
+<details>
+<summary>Apache, nginx and Caddy</summary>
 
-let codec = JXLCodec()
-let jxl = try await codec.encode(photo, quality: 80, effort: 3)   // Data (or UIImage on iOS) in, JPEG XL out
-let small = try await codec.recompress(jpeg: jpegData)            // the same JPEG back with restore
-let clip = try await codec.animate(video: movieURL)               // every frame, each with its time
+```sh
+npx jpegxl public/ --keep-extension
+npx jpegxl add apache public/
 ```
 
-## Upload
+Or `nginx` or `caddy`. Add `--url https://example.com` to check whether a CDN in front of the site honors `Vary: Accept`.
+
+</details>
+
+<details>
+<summary>Cloudflare Workers and R2</summary>
+
+```sh
+npx jpegxl public/ --keep-extension
+npx jpegxl add workers --route example.com/*
+npx jpegxl add r2 --bucket photos
+```
+
+On Workers Paid, `--paid` converts in the Worker. `--space-saver` keeps JPEGs only as JPEG XL and gives the original JPEG to browsers that need it.
+
+</details>
+
+## Quality
+
+| `quality` | |
+| --- | --- |
+| 75 | Medium |
+| 85 (default) | High |
+| 90 | Very high |
+| `'exact'` | Every pixel |
+
+The Rapier Meter measures how close a picture looks to its original. It combines the most useful parts of Butteraugli, SSIMULACRA 2 and ColorVideoVDP. Quality 90 is generally defined by the JPEG XL reference encoder as "visually lossless" and is often overkill - Quality 85 and below usually look just as good, even when compared side-by-side.
+
+## Effort
+
+| `effort` | Use |
+| --- | --- |
+| 1–3 | Uploads and live previews in the browser |
+| 4–6 | Quick batch jobs |
+| 7 (default) | Photos and screenshots |
+| 8–9 | Smaller files from a build step or server |
+| 10 | The smallest lossless files |
+
+Effort numbers differ between encoders. Compare them by the time each takes to reach the file size you need.
+
+## Modules
+
+Import only what you need.
+
+| Module | For | Brotli |
+| --- | --- | --- |
+| `jpegxl/rapier` | Photos and screenshots, efforts 6–9 (exact 2–9) | 512 KB |
+| `jpegxl/max` | Every still image feature, efforts 1–10 | 793 KB |
+| `jpegxl/upload` | Fast uploads in the browser, efforts 1–3 | 433 KB |
+| `jpegxl/capture-complete` | Screenshots with photos and exact text | 405 KB |
+| `jpegxl/capture` | Exact screenshots | 68 KB |
+| `jpegxl/jpeg` | JPEGs made smaller and restored exactly | 259 KB |
+| `jpegxl/restore` | Only the way back to the JPEG | 74 KB |
+| `jpegxl/animation` | Videos, GIFs and frames | 805 KB |
+| `jpegxl/format` | Every codestream feature | 790 KB |
+| `jpegxl/decode` | Pixels, frames, regions and extra channels | 142 KB |
+| `jpegxl/polyfill` | JPEG XL in any browser, animated too | 25 KB |
+| `jpegxl/serve` | The right file for each browser | 74 KB |
+| `jpegxl/metadata` | Headers, Exif, XMP and smaller sizes | 95 KB |
+| `jpegxl/resumable` | Encodes across short edge requests | 78 KB |
+| `jpegxl/verify` | A file checked against its source | 144 KB |
+| `jpegxl/hdr` | OpenEXR and Radiance files | 13 KB |
+
+## Uploads
 
 ```ts
 import {encode, fit} from 'jpegxl/upload';
@@ -137,28 +217,7 @@ async function compress(file: File): Promise<Blob> {
 const small = (file: File) => fit(file, {maxBytes: 100_000}); // `meetsTarget` says whether it fit
 ```
 
-Efforts 1 to 3 (default 3). `variants` makes multiple sizes from one picture and never makes one bigger than the source, unless the output says `upscale: true`. Every encoding call takes `onProgress` and `signal`. On Node, Deno, Bun and Workers a JPEG needs `configureDecoder(decode, null, recompress)` first. Pixels and PNG work as they are. `capture` encodes page screenshots at efforts 1 to 3.
-
-## Encode
-
-```ts
-import {writeFile} from 'node:fs/promises';
-import {encode} from 'jpegxl/rapier';
-
-const picture = {data: new Uint8Array([240, 120, 40, 255]), width: 1, height: 1};
-const {bytes} = await encode(picture, {fidelity: {quality: 90}});
-await writeFile('picture.jxl', bytes);
-```
-
-Takes RGBA `{data, width, height}`, `ImageData`, a canvas, an `ImageBitmap`, a `VideoFrame` or a `Blob`, in 8 or 16 bits, `Float16Array` or `Float32Array` (HDR). `jpegxl/rapier` and `jpegxl/max` both export `encode`, `prepare`, `supported`, `configureDecoder`, `configure` and `close`. `jpegxl/max` also takes JPEG files, `fit`, `variants`, rows and a GPU texture as `{texture, device}`, `firstRegion`, a `{ssimulacra2}` target and resumable still encoding. On `jpegxl/rapier`, `fit` and `variants` refuse `JXL_UNSUPPORTED`.
-
-- `fidelity`: `{quality: 1–100}`, default 90, or `'exact'`.
-- `effort`: 6–9, default 7, and 2–9 for `'exact'` (`jpegxl/max` takes efforts 1–10, default 7, with effort 10 for a longer search on still pictures). Efforts 5 and up measure the look, and efforts 1 to 4 predict it.
-- `webgpu`: lossy efforts 7–9 (`jpegxl/max` also lossy and 8-bit lossless effort 10) use WebGPU where it is faster. Phones use the CPU unless `'required'`. `'required'` refuses without a supported device path. `false` turns it off.
-- `progressive: true` (`jpegxl/max` and `jpegxl/upload`): the first bytes show the whole picture, which sharpens as more of the file arrives (about 2 to 13% larger files).
-- The host's memory is the limit. On Cloudflare Workers and in Node with a heap of 256 MiB or less, a picture too large for its effort is refused with `JXL_MEMORY` before coding.
-- In `jpegxl/max` a JPEG stays JPEG and restores exactly with `fidelity: 'exact'` or at a quality level when that can be smaller (efforts 6–10). `jpeg: 'pixels'` encodes its pixels.
-- `jpegxl/animation` takes frames, an animated GIF or browser video, `jpegxl/hdr` reads OpenEXR and Radiance files, and `jpegxl/verify` checks a file against its source.
+`variants` makes multiple sizes from one image.
 
 ## Screenshots
 
@@ -175,9 +234,9 @@ const screenshot = (element: HTMLElement, canvas: HTMLCanvasElement) =>
   capturePage(canvas, {...pageRects(element, canvas), fidelity: {quality: 92}});
 ```
 
-`pageRects` finds the text and photos in an element. `exactRects` and `photoRects` take the boxes by hand. Text is exact at every effort. `fidelity: {maxError: N}` keeps every 8-bit sample within N levels of the input, from 0 (exact) to 8.
+`pageRects` finds the text and photos in an element. Text stays exact at every effort from quality 90.
 
-## SnapDOM
+With [SnapDOM's official JPEG XL plugin](https://snapdom.dev/plugins/jxl/):
 
 ```js
 import {snapdom} from '@zumer/snapdom';
@@ -187,24 +246,9 @@ const result = await snapdom(document.querySelector('#card'), {plugins: [jxl()]}
 await result.download({format: 'jxl', filename: 'card'});
 ```
 
-[SnapDOM's official JPEG XL plugin](https://snapdom.dev/plugins/jxl/) captures any element as one file. It compresses images inside screenshots while automatically keeping text exact.
+Effort 3 is the fast default. Effort 7 usually makes significantly smaller files.
 
-The plugin's default, Effort 3, is fast but does not make the smallest files. A higher effort such as Rapier's default, Effort 7, takes longer and makes significantly smaller files. Even Effort 3 makes smaller files than WebP at the same quality.
-
-## Animation
-
-```js
-import {encode} from 'jpegxl/animation';
-
-const gif = await (await fetch('cat.gif')).blob();
-const {bytes} = await encode(gif);
-```
-
-Upload a video or GIF to make it a much smaller animated JPEG XL without losing its quality. It keeps every frame's timing and the loop count. Frames can also be pixels: `{width, height, loops, frames: [{data, duration}]}`. Give `frames` as an async iterable and each frame is read as the encoder takes it, so an animation of any length converts on a phone. Long animated GIF, PNG and WebP files are read frame by frame the same way.
-
-Animated JPEG XL plays in every browser with `jpegxl/polyfill`, with no GIF, PNG or WebP stored beside it. A long animation plays frame by frame with flat memory.
-
-## JPEG, decoding, metadata
+## JPEG and decoding
 
 ```ts
 import {recompress, restore} from 'jpegxl/jpeg';
@@ -220,13 +264,22 @@ const pixels = async (file: Uint8Array) => (await decode(file)).data; // RGBA
 const size = (file: Uint8Array) => header(file); // synchronous
 ```
 
-`decode(file, {onFrame})` sends each frame of an animation as it is decoded, so memory stays low for any length. `decode(file, {extraChannels: true})` gives each extra channel, such as a depth map or a material's roughness or normal map, as a named plane. `decode(file, {region})` reads only the part of the file a region shows.
+- `decode(file, {region})` reads only the part you show.
+- `decode(file, {onFrame})` plays an animation of any length with flat memory.
+- `smaller(jpeg)` from `jpegxl/jpeg` writes a smaller JPEG that stays a JPEG.
+- HDR phone photos keep their glow and come back exactly. `{gainMap: false}` makes their files smaller.
+- `slice` and `placeholder` from `jpegxl/metadata` cut a smaller size from a progressive file in milliseconds.
 
-`recompress(jpeg)` stores a phone photo's HDR gain map as a JPEG XL gain map in `jhgm` and `restore` returns the original JPEG with its map. `{gainMap: false}` keeps the map only inside the JPEG so libjxl restores it too. `sourceMetadata(file)` from `jpegxl/metadata` reads a JPEG, PNG or WebP file's Exif and XMP, with Exif orientation set to normal, for `edit(bytes, await sourceMetadata(file))`. `slice` and `placeholder` from `jpegxl/metadata` cut a smaller size (1:2, 1:4 or 1:8) from a progressive file in milliseconds, without decoding.
+## Animation
 
-`smaller(jpeg)` from `jpegxl/jpeg` writes a smaller JPEG that stays JPEG, at the same look on the Rapier Meter. When nothing is smaller, `bytes` is `null`.
+```js
+import {encode} from 'jpegxl/animation';
 
-`jpegxl/svg-jxl` converts the pictures inside an SVG and keeps shapes and text sharp.
+const gif = await (await fetch('cat.gif')).blob();
+const {bytes} = await encode(gif);
+```
+
+It plays in every browser with `jpegxl/polyfill`.
 
 ## Serving
 
@@ -239,29 +292,34 @@ const stored = await readFile('photo.jxl'); // made once: npx jpegxl photo.jpg
 createServer((req, res) => serve(stored, req, res).catch(console.error)).listen(3000);
 ```
 
-`serve` ranks JPEG XL, a restorable JPEG and any supplied fallback by `Accept`, with `Vary: Accept`, ETag, `304` and `HEAD`. Workers, Deno and Bun: `return serve(stored, request)`. A file with no JPEG inside refuses clients without JPEG XL unless you pass `fallback: {type: 'image/webp', bytes}` (bytes, or a function that returns them).
+`serve` picks JPEG XL, the original JPEG or your fallback by `Accept`. Workers, Deno and Bun: `return serve(stored, request)`.
 
-`width`, `maxBytes` or `responsive: true` send smaller screens a smaller size cut from the same progressive file.
+## Without a bundler
 
-## Workers and queues
-
-```ts
-import {encode, configure, close} from 'jpegxl/upload';
-
-configure({helpers: {count: 3, memoryBytes: 1 << 30}});
-try {
-  const photo = {data: new Uint8Array(1200 * 900 * 4).fill(200), width: 1200, height: 900};
-  const {bytes} = await encode(photo);
-} finally {
-  await close();
-}
+```html
+<script type="module">
+  import {encode} from 'https://cdn.jsdelivr.net/npm/jpegxl@9.2.0/dist/rapier.browser.mjs';
+  const canvas = document.querySelector('canvas');
+  if (canvas) await encode(canvas);
+</script>
 ```
 
-In browsers the module runs in its own worker. Node, Deno and Bun run it in the calling thread alongside `helpers`. `configure` sets a module's queue before its first call and `close()` ends its worker.
+## Options
 
-## Resumable encoding
+- `fidelity`: `{quality: 1–100}` or `'exact'`.
+- `effort`: 1–10 in `jpegxl/max`.
+- `progressive: true`: the whole picture shows from the first bytes and sharpens, for which the cost is files growing 4 to 20% larger.
+- `metadata: false` keeps only the color profile. `location: false` removes the location.
+- `original` takes the file your pixels came from and keeps its metadata.
+- `webgpu`: lossless effort 10 uses it where it can. `'required'` also runs lossy efforts 7 to 10 on it, and `false` turns it off.
+- `onProgress` and `signal` on every encoding call.
 
-For edge isolates with short time limits. An encode continues across requests in steps and writes the same file as one call.
+Command line: `--quality`, `--effort`, `--max-bytes`, `--out`, `--keep-extension`, `--exact`, `--jpeg-pixels`, `--no-metadata`, `--no-location`, `--jobs`, `--verify`, `--restore`, `--json`.
+
+<details>
+<summary>Resumable encoding for edge isolates</summary>
+
+An encode continues across requests and writes the same file as one call.
 
 ```ts
 import {start, advance, finish, type ResumableStore} from 'jpegxl/resumable';
@@ -286,213 +344,41 @@ async function run(original: Uint8Array, sha256: string) {
 }
 ```
 
-`capture`, `encode`, `fit`, `variants`, `recompress`, `restore` and `verify` all resume (full still encoding resumes in `jpegxl/max`). An advance runs about 30 ms (`budget: {ms}`) and at least one step, which can take longer. `workerAdmission({operation: encode, width, height})` says whether a job fits a Workers isolate.
+`workerAdmission({operation: encode, width, height})` says whether a job fits a Workers isolate.
 
-## Browsers
+</details>
 
-```html
-<script type="module">
-  import {encode} from 'https://cdn.jsdelivr.net/npm/jpegxl@9.1.0/dist/rapier.browser.mjs';
-  const canvas = document.querySelector('canvas');
-  if (canvas) await encode(canvas);
-</script>
+<details>
+<summary>Workers and queues</summary>
+
+```ts
+import {encode, configure, close} from 'jpegxl/upload';
+
+configure({helpers: {count: 3, memoryBytes: 1 << 30}});
+try {
+  const photo = {data: new Uint8Array(1200 * 900 * 4).fill(200), width: 1200, height: 900};
+  const {bytes} = await encode(photo);
+} finally {
+  await close();
+}
 ```
 
+In browsers each module runs in its own worker. Node, Deno and Bun use helper threads for large pictures, and `configure({helpers: {count: 0}})` turns those off.
+
+</details>
+
+<details>
+<summary>Browser requirements</summary>
+
+- WebAssembly with SIMD.
 - The Content Security Policy needs `'wasm-unsafe-eval'`, and from a CDN `blob:` in `worker-src`.
-- WebAssembly with SIMD is needed.
-- Without native JPEG XL, `install()` from `jpegxl/polyfill` (or importing `jpegxl/polyfill/auto` with a bundler) shows `.jxl` and `data:image/jxl` images, and `verify` needs `configureDecoder(decode, restore)` first.
-- Each module's file is its own worker. With esbuild, Rollup or Angular, copy it beside the bundle. Apps that serve `.wasm` files separately can use `jpegxl/precompiled/<module>` with `jpegxl/wasm-modules`.
+- With esbuild, Rollup or Angular, copy the module's file beside the bundle. Apps that serve `.wasm` files separately can use `jpegxl/precompiled/<module>` with `jpegxl/wasm-modules`.
+- Node 22.3 or newer. From CommonJS: `await import('jpegxl/rapier')`.
 
-## EmDash
+</details>
 
-```sh
-npx jpegxl add emdash
-```
-
-Browsers that accept JPEG XL get verified copies and the rest get the original. **Plugins → JPEG XL Image Optimizer** sets the goal, effort and widths, and converts the library. The package's `examples/emdash/astro.config.mjs` is a whole config.
-
-## WordPress
-
-```sh
-npx jpegxl add wordpress
-```
-
-A WordPress plugin that converts each image you upload to JPEG XL in your browser, so the server needs nothing installed. Pages show the JPEG XL to browsers that support it and the original to the rest.
-
-Run the command in the folder with `wp-config.php`, or add `--path <dir>`, then activate **JPEG XL Image Optimizer** in **Plugins**. You can also upload the plugin ZIP from the [latest release](https://github.com/jackskip22/rapier-jxl/releases/latest) in **Plugins → Add New → Upload**.
-
-**Space saver** keeps images only as JPEG XL. JPEGs restore exactly, and PNG and WebP come back as a JPEG, or a PNG where they need transparency or every pixel. **Restore originals** writes every removed file back from its JPEG XL.
-
-## Payload
-
-```sh
-npx jpegxl add payload
-```
-
-Writes a JPEG XL beside every uploaded image and each `imageSizes` size, on local disk or through Payload's storage adapters (S3, R2, Vercel Blob). JPEGs recompress losslessly and restore the original JPEG exactly. `<Picture>` renders `<picture>` with a `<source type="image/jxl">` for each size and the original as fallback, and Payload's file route sends `Vary: Accept`. `jxl({spaceSaver: true})` keeps JPEGs only as JPEG XL: after each upload is saved, a job in Payload's queue checks the stored JPEG against its JPEG XL and only then removes it. `restoreOriginals(payload)` puts every original back.
-
-## Astro
-
-```sh
-npx jpegxl add astro
-```
-
-Then `<Picture src={photo} formats={['jxl', 'webp']} alt="" />`: a browser without JPEG XL takes the WebP. Astro 6 and 7. `jxl({jpeg: 'exact'})` keeps each JPEG restorable exactly.
-
-- [Photos average 23% smaller than Astro's default WebP at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#astro)
-- [JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#exact-jpeg-recompression)
-
-## Vite
-
-```sh
-npx jpegxl add vite
-```
-
-For an existing config: `import {jxl} from 'jpegxl/vite'`, then add `jxl()` to `plugins`. TypeScript image imports use `/// <reference types="jpegxl/vite/client" />` in a declaration file.
-
-Then `import hero from './hero.jpg?jxl'`. Add `?w=640&jxl` for one width or `?w=480;960;1440&jxl` for a `srcset`. Widths re-encode the picture at the selected quality. Vite 6, 7, 8 and Vite+.
-
-- [Photos 27% smaller than WebP and 3% smaller than AVIF at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#vite)
-- [Camera JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#exact-jpeg-recompression)
-
-## webpack
-
-```sh
-npx jpegxl add webpack
-```
-
-Then `import hero from './hero.jpg?jxl'`. webpack 5 and Rspack.
-
-Use `import {jxl} from 'jpegxl/webpack'` and add `jxl()` to `plugins` in an existing ES module config.
-
-## Next.js
-
-```sh
-npx jpegxl add next
-```
-
-`<Image>` serves JPEG XL to browsers that show it and Next's own image to the rest, with no component changes. After `next build`, each width next/image asks for is written once. Next.js 15 and 16.
-
-- [Photos 19% smaller than Next's default WebP at the same look.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#nextjs)
-
-## Netlify
-
-```sh
-npx jpegxl add netlify
-```
-
-After each build, every JPEG and PNG the site publishes gets a JPEG XL copy beside it, and browsers that show JPEG XL get that copy at the same address. Everyone else gets the original.
-
-- [JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#exact-jpeg-recompression)
-
-## Static sites (GitHub Pages, S3, any static host)
-
-```sh
-npx jpegxl site dist/
-npx jpegxl site dist/ --dry-run
-```
-
-Converts the folder's images with `--keep-extension` and rewrites each HTML file's `<img>` (with its `srcset` and `sizes`) to `<picture>` with `<source type="image/jxl">`, only where every candidate has its `.jxl`. Existing `<picture>` elements with a JPEG XL source stay untouched, and images inside `<script>`, `<template>`, comments or attribute text are never changed. A second run changes nothing. `--dry-run` lists what it would change.
-
-## Apache, nginx and Caddy
-
-```sh
-npx jpegxl public/ --keep-extension
-npx jpegxl add apache public/
-npx jpegxl add nginx public/
-npx jpegxl add caddy public/
-```
-
-Serves `.jxl` beside JPEG, PNG, WebP and GIF to browsers that send `Accept: image/jxl`, and the original to everyone else, with `Vary: Accept`. `add apache` updates `.htaccess` between `# BEGIN jpegxl` and `# END jpegxl` markers and works on LiteSpeed too. `add nginx` writes `jpegxl.conf` and `add caddy` writes `jpegxl.caddy`, printing the one `include` or `import` line and reload command. Add `--url https://example.com` to check whether a CDN in front of the site honors `Vary: Accept`.
-
-## Cloudflare Workers
-
-```sh
-npx jpegxl public/ --keep-extension
-npx jpegxl add workers --route example.com/*
-```
-
-A Worker in front of your site that sends each JPEG and PNG as JPEG XL to browsers that support it, and the original to the rest. The first command makes the JPEG XL files ahead of time. On Workers Paid, `--paid` makes missing ones in the Worker instead and keeps them in R2.
-
-`--space-saver` (Workers Paid) keeps JPEGs only as JPEG XL and rebuilds the original JPEG for browsers without JPEG XL and for link previews. `node jxl-space-saver.mjs --restore public/` puts every original back.
-
-- [Phone JPEGs 20% smaller, lossless.](https://github.com/jackskip22/rapier-jxl/blob/v9.1.0/bench/other.md#exact-jpeg-recompression)
-
-## Cloudflare R2
-
-```sh
-npx jpegxl add r2 --bucket photos
-```
-
-A Worker that adds a JPEG XL beside every JPEG and PNG put in the bucket, and serves it to browsers that support it, with the original for the rest. JPEGs restore exactly and PNGs keep every pixel. Large pictures convert in steps as a Workflow.
-
-`--space-saver` keeps JPEGs only as JPEG XL and rebuilds the original JPEG when a browser needs it. `restoreOriginals(env)` puts every original back.
-
-## Cloudflare Agents
-
-```sh
-npx jpegxl add agents
-```
-
-Adds an MCP server with five JPEG XL tools to an Agents SDK project: `jxl_convert`, `jxl_recompress`, `jxl_restore`, `jxl_verify` and `jxl_inspect`, also available to an Agent class. Pictures stay in R2 and the tools pass their keys, never the bytes, through the conversation.
-
-## Flutter
-
-```sh
-npx jpegxl add flutter
-```
-
-A Dart package runs the encoder in a hidden web view, offline, with no native codec. Android 8.0, iOS 16.4 and macOS 13.3 or newer.
-
-```dart
-import 'package:rapier_jxl/rapier_jxl.dart';
-
-final codec = JXLCodec();
-final jxl = await codec.encode(photoBytes, quality: 80, effort: 3);
-final clip = await codec.animateVideo(mp4Bytes, type: 'video/mp4');
-```
-
-## React Native and Expo
-
-```sh
-npx jpegxl add expo
-```
-
-A hidden WebView runs the encoder, so Expo managed apps and Expo Go work unchanged. Pictures stay on the device.
-
-```tsx
-const App = () => <JXLProvider><Screen /></JXLProvider>;
-const jxl = useJXL(); // in Screen
-const out = await jxl.encode(photo, {quality: 80, effort: 3});
-```
-
-## Capacitor
-
-```sh
-npx jpegxl add capacitor
-```
-
-The encoder runs in web workers inside the app and Capacitor's Filesystem plugin saves the file. No native codec bridge is needed.
-
-## Electron
-
-```sh
-npx jpegxl add electron
-```
-
-The browser files run in Electron's window as they are, with no native codec and no rebuild. The Node files run in the main process too.
-
-## Tauri
-
-```sh
-npx jpegxl add tauri
-```
-
-The browser files run in Tauri 2's web view: WebView2 on Windows, WebKit on macOS and WebKitGTK on Linux. No Rust codec crate is needed.
-
-## Errors
-
-Every refusal carries a `code`:
+<details>
+<summary>Error codes</summary>
 
 | Code | Meaning |
 | --- | --- |
@@ -511,20 +397,23 @@ Every refusal carries a `code`:
 | `JXL_UNSUPPORTED` | A valid request this version does not do. |
 | `JXL_INTERNAL` | A fault in rapier-jxl. |
 
+</details>
+
 ## Agents
 
-```sh
-npx jpegxl photos/ --out out/ --json
-```
+`npx jpegxl photos/ --out out/ --json` prints one JSON object for each file. The package carries `skills/rapier-jxl/SKILL.md`. In a chat, [Rapier's MCP server](https://rapier.website/agents) converts pictures to JPEG XL or SVG.
 
-The package contains an agent skill, `skills/rapier-jxl/SKILL.md`, covering files and folders, byte budgets and JPEGs restored exactly. With `--json` there is one JSON object per file and a summary, and nothing else on stdout. `npx jpegxl add <place>` sets up any of the 22 places above. In a chat, [Rapier's MCP server](https://rapier.website/agents) converts pictures to JPEG XL.
+## Used by
+
+- [Rapier](https://rapier.website), the open source Markdown editor, drawing and painting app, also for [Android](https://play.google.com/store/apps/details?id=app.rapier&referrer=utm_source%3Djxl-readme)
+- [SnapDOM](https://snapdom.dev/plugins/jxl/) Official JPEG XL Plugin
+- [EmDash](https://plugins.emdashcms.com/plugins/@rapier.website/jxl) Image Optimizer
+- JPEG XL for [Obsidian](https://obsidian.md/plugins?id=jpeg-xl) and [VS Code](https://marketplace.visualstudio.com/items?itemName=rapier.jxl)
+- [JPEG XL Converter for Windows](https://apps.microsoft.com/detail/9N1WNXSD3Z1H)
 
 ## Contributing
 
-Anybody is welcome to contribute to rapier-jxl, which is intended to be as universal as possible.
+Anybody is welcome to contribute to rapier-jxl, which is intended to be as universal as possible. For feedback, requests or questions, [join the discussion](https://github.com/jackskip22/rapier-jxl/discussions).
 
-For feedback, requests or questions, join the discussion. The goal is to make rapier-jxl as easy, fast, small, powerful and reliable as possible for every use case, while keeping the architecture simple and general.
+The goal is to make rapier-jxl as easy, fast, small, powerful and reliable as possible for every use case, while keeping the architecture simple and general. For very common use cases, we can add examples and plugins. The codec is only WebAssembly text (WAT) and JavaScript, with some WGSL where GPU can help.
 
-Examples and plugins can be added for very common use cases.
-
-You can also help by running tests on your computer or phone. Check the `jobs/` folder in the repository, open an issue with the job's name as its title when you start one, then attach your results to that issue.

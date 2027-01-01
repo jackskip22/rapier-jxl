@@ -36,7 +36,7 @@ onmessage = async ({data}) => {
     const progress = stage => value => say({type: 'progress', id: job.id, stage, progress: value});
     if (job.type === 'encode') {
       const {encode} = await loadAnimation();
-      send('result', job.id, bytesOf(await encode(new Blob([data], {type: job.mime}), {effort: 3, fidelity: {quality: 80}, onProgress: progress('encode')})));
+      send('result', job.id, bytesOf(await encode(new Blob([data], {type: job.mime}), {effort: 3, onProgress: progress('encode')})));
     } else {
       const {recompress, restore} = await loadJpeg();
       const bytes = bytesOf(await recompress(new Uint8Array(data), {effort: 3, onProgress: progress('recompress')}));

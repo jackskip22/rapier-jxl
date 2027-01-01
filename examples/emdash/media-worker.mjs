@@ -3,7 +3,7 @@ import {encode, fit} from 'jpegxl/max';
 import {deliveryCopies} from './deliver.mjs';
 import {browserTools} from './browser-tools.mjs';
 import {digest} from './digest.mjs';
-import {settings, imageJob} from './media-settings.mjs';
+import {settings, imageJob, deliverable} from './media-settings.mjs';
 
 function copyOptions(site) {
   return {fidelity: site.maxKilobytes ? {quality: {min: 1, max: 100}}
@@ -21,8 +21,11 @@ async function browserVerified(file, result, progress) {
   const [{verify, configureDecoder}, {decode}, {restore}] = await Promise.all([
     import('jpegxl/verify'), import('jpegxl/decode'), import('jpegxl/jpeg')]);
   configureDecoder(decode, restore);
-  const browserVerification = await verify(file, result, {onProgress: progress});
-  if (browserVerification?.verified !== true)
+  const browserVerification = await verify(file, result, {onProgress: progress}).catch(error => {
+    if (error?.verification?.notChecked === 'original') return error.verification;
+    throw error;
+  });
+  if (!deliverable(browserVerification))
     throw Object.assign(new Error("delivery: verify original/candidate"), {code: 'JXL_INPUT'});
   const {verification: ignored, ...candidate} = result;
   return {...candidate, browserVerification};

@@ -15,7 +15,7 @@ export const variants: ResumableFunction<(input: UploadPreparationInput, options
 export function prepare(operation?: 'encode' | 'capture'): Promise<void>;
 export function supported(feature?: 'webgpu'): Promise<boolean>;
 
-export type {ImageJob, ImageVerb, Digest, ResultSource, ResultReason, ResultTransform, ResultFidelity, ResultMeasurement, ImageResult, EncodedResult} from './result.mjs';
+export type {ImageJob, ImageVerb, Digest, ResultSource, ResultReason, ResultTransform, ResultFidelity, ResultMeasurement, ResultOtherDecoders, ResultOmitted, ResultOmittedItem, ImageResult, EncodedResult} from './result.mjs';
 
 export function configure(settings?: Omit<CodecConfig, 'webgpu'>): void;
 export function close(): Promise<void>;

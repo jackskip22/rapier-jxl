@@ -31,4 +31,4 @@ adds `"postbuild": "node rapier-jxl-next.mjs"` to `package.json`, and writes `pr
 - Do not set `images.loader` or `images.unoptimized` for this: the proxy works with Next's own loader.
 - Do not commit `public/_jxl/`: the build writes it (`add next` puts it in `.gitignore`).
 - Do not put `export const config` in a re-export line: Next reads a proxy's `config` only where it is declared.
-- Do not edit the copied files to change options. Pass them in the postbuild script: `node rapier-jxl-next.mjs --quality 80 --effort 7` (`--effort` defaults to 3 for fast builds rather than the smallest files, raise it up to 9 for smaller files).
+- Do not edit the copied files to change options. Pass them in the postbuild script: `node rapier-jxl-next.mjs --quality 80 --effort 7` (`--quality` makes every file at that quality and is left out by default, so each file takes the quality next/image asks for, 75 unless `images.qualities` lists others. `--effort` defaults to 3 for fast builds rather than the smallest files, raise it up to 9 for smaller files).

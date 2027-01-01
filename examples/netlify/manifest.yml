@@ -3,6 +3,6 @@ inputs:
   - name: effort
     description: 1 (fastest) to 9 (smallest); default 3.
   - name: quality
-    description: Quality of PNG files, 1 to 100; default 90. JPEG files are kept exactly.
+    description: Quality of PNG files, 1 to 100; default 85 (High). Set 75 (Medium) for smaller files or 90 (Very high) for more. JPEG files are kept exactly.
   - name: exact
     description: true writes PNG files exactly (screenshots, diagrams); default false.

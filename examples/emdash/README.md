@@ -8,7 +8,7 @@ JPEGs are kept as JPEG XL, then converted back losslessly when needed. Other for
 
 Works with Cloudflare R2 and Node local storage. The native `jpegxl/emdash` integration uses the site's existing storage. It selects a full-size JPEG XL representation for delivery only when it meets the selected goal, is smaller, and fits the selected size limit.
 
-The separate [Registry companion](registry/README.md), `@rapier.website/jxl`, is a setup guide. Installing the guide alone does not enable image conversion or delivery.
+The separate Registry companion, `@rapier.website/jxl`, is a setup guide. Installing the guide alone does not enable image conversion or delivery.
 
 ## Finish setup
 
@@ -29,11 +29,11 @@ npx jpegxl add emdash --workers-paid
 npx jpegxl add emdash --workers-free
 ```
 
-Use one flag. Paid records `{cpuLimitMs: 30000}` in the third `jxl` argument and sets `limits.cpu_ms` to `30000` in the site's source Wrangler config. Free records `{cpuLimitMs: 10}`, retains physical JPEG originals, and removes an existing custom Wrangler CPU limit while preserving other settings. The choice configures the local project. Account plan changes and remote deployment remain separate actions.
+Use one flag. Paid records `{cpuLimitMs: 30000}` in the third `jxl` argument and sets `limits.cpu_ms` to `30000` in the site's source Wrangler config, or `worker.limits.cpuMs` in its `cloudflare.config.ts`. Free records `{cpuLimitMs: 10}`, retains physical JPEG originals, and removes an existing custom Wrangler CPU limit while preserving other settings. The choice configures the local project. Account plan changes and remote deployment remain separate actions.
 
 If this integration already records a 30,000 ms allowance, setup refuses a switch to Free before installing packages or writing config. Run `npx jpegxl remove emdash` under the existing allowance so archived originals are restored, then run `npx jpegxl add emdash --workers-free`. A fresh integration may choose either plan even when an unrelated Wrangler CPU limit already exists.
 
-Automatic edits support one ordinary `wrangler.json` or `wrangler.jsonc` in the site folder. Comments, other options and file permissions are retained. Generated configs, TOML, multiple source configs, named environments and custom config/environment selectors require explicit manual setup. The command explains the part it cannot safely choose. It rechecks source files and deployment selectors after dependency installation and before replacing a config. Rebuild and deploy through the site's normal workflow after setup succeeds.
+Automatic edits support one ordinary `wrangler.json`, `wrangler.jsonc` or `cloudflare.config.ts` in the site folder. A `cloudflare.config.ts` must be `export default defineConfig({worker: {...}})` with plain properties. A site migrated with `cf migrate` has both files until the old Wrangler file is deleted, so the command edits the file the installed `@astrojs/cloudflare` reads, `cloudflare.config.ts` from version 15 and the Wrangler file before it. It refuses when the adapter is not installed. Comments, other options and file permissions are retained. Generated configs, TOML, multiple source configs, a `defineConfig` function, TypeScript syntax in the config, named environments and custom config/environment selectors require explicit manual setup. The command explains the part it cannot safely choose. It rechecks source files and deployment selectors after dependency installation and before replacing a config. Rebuild and deploy through the site's normal workflow after setup succeeds.
 
 ### Coding agent
 
@@ -59,7 +59,7 @@ import {jxl} from 'jpegxl/emdash';
 jxl(emdash, options)
 ```
 
-Here, `options` means the site's existing EmDash options, written inline or held in a variable. This two-argument form is suitable for default Node hosting. For Cloudflare, add the explicit third argument: `{cpuLimitMs: 10}` for Free or `{cpuLimitMs: 30000}` for Paid. Match a Paid allowance with `limits.cpu_ms: 30000` in the intended source Wrangler configuration or environment. Free needs no custom CPU limit. See [Wrangler's limits configuration](https://developers.cloudflare.com/workers/wrangler/configuration/#limits). Keep the Astro adapter, database, media storage, other plugins, and `react()` integration. Add `@astrojs/react` if it is missing.
+Here, `options` means the site's existing EmDash options, written inline or held in a variable. This two-argument form is suitable for default Node hosting. For Cloudflare, add the explicit third argument: `{cpuLimitMs: 10}` for Free or `{cpuLimitMs: 30000}` for Paid. Match a Paid allowance with `limits.cpu_ms: 30000` in the intended source Wrangler configuration or environment, or `worker.limits.cpuMs: 30000` in `cloudflare.config.ts`. Free needs no custom CPU limit. See [Wrangler's limits configuration](https://developers.cloudflare.com/workers/wrangler/configuration/#limits). Keep the Astro adapter, database, media storage, other plugins, and `react()` integration. Add `@astrojs/react` if it is missing.
 
 Storage must be an EmDash `r2()` descriptor from `@emdash-cms/cloudflare` or `local()` from `emdash/astro`. Preserve its bindings or local directory and base URL. The local wrapper uses one server process per persistent storage directory. See [EmDash's storage documentation](https://docs.emdashcms.com/deployment/storage/) for host setup. Rebuild and redeploy the site.
 
@@ -97,7 +97,7 @@ The server run supports **Pause**, **Resume**, and **Cancel**. Pause lets the cu
 
 | Mode | Meaning | Control |
 | --- | --- | --- |
-| **Same look** | Looks like the original, much smaller. | Quality, 1 to 100. 90 suits most photos. |
+| **Same look** | Looks like the original, much smaller. | Quality, 1 to 100. The default is High, 85. Medium is 75 and Very high is 90. |
 | **Exact** | Lossless. | No quality control. |
 | **Size limit** | Fits under the size limit you set. | A positive size in KB. |
 

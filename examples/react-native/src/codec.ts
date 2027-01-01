@@ -87,7 +87,7 @@ export function createCodec(send: (message: object) => void, loadModule: (name: 
       const done = new Promise<void>(yes => { release = yes; });
       const job: Job = {
         id: `job${++counter}`, op, bytes, mime: options.mime ?? sniffMime(bytes),
-        quality: options.quality ?? 80, effort: options.effort ?? 3, onProgress: options.onProgress,
+        quality: options.quality ?? 85, effort: options.effort ?? 3, onProgress: options.onProgress,
         got: 0, settled: false, done, release, resolve, reject
       };
       signal?.addEventListener('abort', () => {

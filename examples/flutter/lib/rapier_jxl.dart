@@ -69,7 +69,7 @@ class JXLCodec {
 
   Future<void> warmUp() => _turn(() => _start());
 
-  Future<Uint8List> encode(Uint8List image, {double quality = 80, int effort = 3, JXLCancel? cancel}) =>
+  Future<Uint8List> encode(Uint8List image, {double quality = 85, int effort = 3, JXLCancel? cancel}) =>
       _run('encode', image, _mime(image), quality: quality, effort: effort, cancel: cancel);
 
   Future<Uint8List> encodeExact(Uint8List image, {int effort = 3, JXLCancel? cancel}) =>
@@ -80,14 +80,14 @@ class JXLCodec {
 
   Future<Uint8List> restore(Uint8List jxl, {JXLCancel? cancel}) => _run('restore', jxl, 'image/jxl', cancel: cancel);
 
-  Future<Uint8List> animateVideo(Uint8List video, {required String type, double quality = 80, int effort = 3,
+  Future<Uint8List> animateVideo(Uint8List video, {required String type, double quality = 85, int effort = 3,
           void Function(double)? onProgress, JXLCancel? cancel}) =>
       Platform.isIOS
           ? _run('animate', Uint8List(0), 'video/frames', quality: quality, effort: effort, progress: onProgress, cancel: cancel,
               frames: (id, report) => _readFrames(id, video, type, report, cancel))
           : _run('animate', video, type, quality: quality, effort: effort, progress: onProgress, cancel: cancel);
 
-  Future<Uint8List> animateGif(Uint8List gif, {double quality = 80, int effort = 3,
+  Future<Uint8List> animateGif(Uint8List gif, {double quality = 85, int effort = 3,
           void Function(double)? onProgress, JXLCancel? cancel}) =>
       _run('animate', gif, 'image/gif', quality: quality, effort: effort, progress: onProgress, cancel: cancel);
 
@@ -121,7 +121,7 @@ class JXLCodec {
     return done.future;
   }
 
-  Future<Uint8List> _run(String op, Uint8List input, String mime, {double quality = 80, int effort = 3,
+  Future<Uint8List> _run(String op, Uint8List input, String mime, {double quality = 85, int effort = 3,
           void Function(double)? progress, JXLCancel? cancel, Future<double> Function(String id, void Function(double)? report)? frames}) =>
       _turn(() async {
         if (cancel?.isCanceled ?? false) throw const JXLCanceledException();

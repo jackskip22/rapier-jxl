@@ -32,10 +32,10 @@ async function run(kind, file) {
       note = `\nThe restored JPEG is the same file: ${await sha256(back)}`;
     } else if (kind === 'video') {
       const {encode} = await loadAnimation();
-      out = bytes(await encode(file, {effort: 3, fidelity: {quality: 80}, signal, onProgress: report('Encoding video…')}));
+      out = bytes(await encode(file, {effort: 3, signal, onProgress: report('Encoding video…')}));
     } else {
       const {encode} = await loadAnimation();
-      out = bytes(await encode(file, {effort: 3, fidelity: {quality: 80}, signal, onProgress: report('Encoding…')}));
+      out = bytes(await encode(file, {effort: 3, signal, onProgress: report('Encoding…')}));
     }
     result = {data: out, name: `${file.name.replace(/\.[^.]*$/, '') || 'image'}.jxl`};
     progress.value = 1;

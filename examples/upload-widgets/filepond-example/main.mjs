@@ -6,6 +6,5 @@ window.pond = FilePond.create(document.querySelector('input[type=file]'), {
   server: '/upload',
   allowMultiple: true,
   allowImageJxl: new URLSearchParams(location.search).get('jxl') !== 'off',
-  imageJxlQuality: 70,
   imageJxlRetainExif: new URLSearchParams(location.search).get('exif') === 'on',
 });

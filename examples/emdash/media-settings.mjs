@@ -15,6 +15,8 @@ export function settings(value) {
     maxKilobytes: exact ? 0 : Number.isFinite(limit) ? Math.max(0, Math.min(1 << 20, Math.round(limit))) : 0, widths};
 }
 
+export const deliverable = check => check?.verified === true || check?.notChecked === 'original' && (check.floor === undefined || check.score >= check.floor);
+
 export function imageJob(value, jpeg = false) {
   const {quality, exact, effort, maxKilobytes} = settings(value);
   if (jpeg && (exact || quality === 100 && maxKilobytes === 0)) return {operation: 'recompress', options: {effort}};

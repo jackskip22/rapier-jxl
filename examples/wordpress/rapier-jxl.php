@@ -3,7 +3,7 @@
  * Plugin Name: JPEG XL Image Optimizer
  * Plugin URI: https://github.com/jackskip22/rapier-jxl
  * Description: Browser-powered JPEG XL conversion and delivery with Keep originals and Space saver storage modes.
- * Version: 9.1.0
+ * Version: 9.2.0
  * Requires at least: 6.8
  * Requires PHP: 7.4
  * Author: rapier-jxl contributors
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
-define('RAPIER_JXL_VERSION', '9.1.0');
+define('RAPIER_JXL_VERSION', '9.2.0');
 define('RAPIER_JXL_OPTION', 'rapier_jxl_mode');
 
 function rapier_jxl_mode() {
@@ -171,6 +171,34 @@ function rapier_jxl_supported_mime($mime) {
 	return in_array($mime, array('image/jpeg', 'image/png', 'image/webp'), true);
 }
 
+function rapier_jxl_free_name($dir, $name, $ours = array()) {
+	$info = pathinfo($name);
+	$try = $name;
+	for ($n = 1; ; $n++) {
+		if ((!file_exists($dir . '/' . $try) || in_array($try, $ours, true)) && (!file_exists($dir . '/' . $try . '.jxl') || in_array($try . '.jxl', $ours, true))) {
+			return $try;
+		}
+		$try = $info['filename'] . '-' . $n . '.' . $info['extension'];
+	}
+}
+
+add_filter('wp_unique_filename', function ($filename, $ext, $dir) {
+	$stem = pathinfo($filename, PATHINFO_FILENAME);
+	$extension = pathinfo($filename, PATHINFO_EXTENSION);
+	$files = $extension !== '' && is_dir($dir) ? scandir($dir) : array();
+	$held = function ($base) use ($files, $extension) {
+		return (bool) preg_grep('/^' . preg_quote($base, '/') . '(-\d+x\d+|-scaled|-rotated)?\.' . preg_quote($extension, '/') . '\.jxl$/i', $files);
+	};
+	if (!$held($stem)) {
+		return $filename;
+	}
+	$n = 1;
+	while ($held($stem . '-' . $n) || file_exists($dir . '/' . $stem . '-' . $n . '.' . $extension)) {
+		$n++;
+	}
+	return wp_unique_filename($dir, $stem . '-' . $n . '.' . $extension);
+}, 10, 3);
+
 function rapier_jxl_uploads_base() {
 	$uploads = wp_get_upload_dir();
 	if (!empty($uploads['error']) || empty($uploads['basedir']) || empty($uploads['baseurl'])) {
@@ -303,6 +331,43 @@ function rapier_jxl_valid_raster_bytes($bytes, $max_bytes) {
 	);
 }
 
+function rapier_jxl_webp_chunks($bytes, $at, $end, &$pictures) {
+	while ($at < $end) {
+		if ($at + 8 > $end) {
+			return false;
+		}
+		$type = substr($bytes, $at, 4);
+		$n = unpack('V', $bytes, $at + 4)[1];
+		if ($n > $end - $at - 8) {
+			return false;
+		}
+		if ($type === 'VP8 ' || $type === 'VP8L') {
+			$pictures++;
+		} elseif ($type === 'ANMF' && ($n < 16 || !rapier_jxl_webp_chunks($bytes, $at + 24, $at + 8 + $n, $pictures))) {
+			return false;
+		}
+		$at += 8 + $n + ($n & 1);
+	}
+	return true;
+}
+
+function rapier_jxl_cut_webp($dir, $items) {
+	foreach ($items as $item) {
+		$path = $dir . '/' . $item['file'];
+		$head = (string) @file_get_contents($path, false, null, 0, 12);
+		if (substr($head, 0, 4) !== 'RIFF' && !preg_match('/\.webp$/i', $item['file'])) {
+			continue;
+		}
+		$bytes = (string) @file_get_contents($path);
+		$end = strlen($bytes) < 12 ? 0 : 8 + unpack('V', $bytes, 4)[1];
+		$pictures = 0;
+		if (substr($head, 0, 4) !== 'RIFF' || substr($head, 8, 4) !== 'WEBP' || $end > strlen($bytes) || !rapier_jxl_webp_chunks($bytes, 12, $end, $pictures) || !$pictures) {
+			return true;
+		}
+	}
+	return false;
+}
+
 function rapier_jxl_build_state($post_id, $metadata, $queued_mode = null) {
 	$mime = get_post_mime_type($post_id);
 	if (!rapier_jxl_supported_mime($mime) || !is_array($metadata) || empty($metadata['file'])) {
@@ -383,7 +448,7 @@ function rapier_jxl_build_state($post_id, $metadata, $queued_mode = null) {
 		}
 	}
 
-	if (empty($items['full'])) {
+	if (empty($items['full']) || rapier_jxl_cut_webp($loc['dir'], $items)) {
 		return null;
 	}
 
@@ -559,6 +624,32 @@ add_filter('wp_update_attachment_metadata', function ($metadata, $post_id) {
 	return $metadata;
 }, 99, 2);
 
+function rapier_jxl_recorded_elsewhere($post_id, $dir, $name) {
+	$others = get_posts(array(
+		'post_type' => 'attachment',
+		'post_status' => array_merge(rapier_jxl_attachment_statuses(), array('trash')),
+		'posts_per_page' => -1,
+		'fields' => 'ids',
+		'post__not_in' => array($post_id),
+		'meta_query' => array(array('key' => '_wp_attachment_metadata', 'value' => '"' . $name . '"', 'compare' => 'LIKE')),
+	));
+	foreach ($others as $other) {
+		$meta = wp_get_attachment_metadata($other);
+		$loc = rapier_jxl_attachment_dir($other, $meta);
+		if (!$loc || $loc['dir'] !== $dir || empty($meta['rapier_jxl']['items'])) {
+			continue;
+		}
+		$names = array_column($meta['rapier_jxl']['items'], 'jxl');
+		if (!empty($meta['rapier_jxl']['fallback_file'])) {
+			$names[] = $meta['rapier_jxl']['fallback_file'];
+		}
+		if (in_array($name, $names, true)) {
+			return true;
+		}
+	}
+	return false;
+}
+
 add_action('delete_attachment', function ($post_id) {
 	$meta = wp_get_attachment_metadata($post_id);
 	$loc = rapier_jxl_attachment_dir($post_id, $meta);
@@ -571,7 +662,10 @@ add_action('delete_attachment', function ($post_id) {
 		if (!empty($item['jxl'])) {
 			$to_delete[] = $item['jxl'];
 		}
-		if (!empty($item['file'])) {
+		if (!empty($item['restored_file'])) {
+			$to_delete[] = $item['restored_file'];
+		}
+		if (!empty($item['file']) && empty($state['removed'])) {
 			$to_delete[] = $item['file'];
 			$to_delete[] = $item['file'] . '.jxl';
 		}
@@ -584,7 +678,7 @@ add_action('delete_attachment', function ($post_id) {
 		$clean = rapier_jxl_safe_filename($fname);
 		if ($clean !== '') {
 			$target = $loc['dir'] . '/' . $clean;
-			if (is_file($target)) {
+			if (is_file($target) && !rapier_jxl_recorded_elsewhere($post_id, $loc['dir'], $clean)) {
 				wp_delete_file($target);
 			}
 		}
@@ -866,6 +960,10 @@ function rapier_jxl_handle_file_route(WP_REST_Request $request) {
 	}
 	$max_bytes = max((int) wp_max_upload_size(), 64 * 1024 * 1024);
 	$state = $meta['rapier_jxl'];
+	$upload = rapier_jxl_read_uploaded_bytes($request);
+	if ($upload !== null && !hash_equals(hash('sha256', $upload), (string) $request->get_param('file_sha256'))) {
+		return new WP_Error('rapier_jxl_upload_changed', 'The file that arrived is not the one the browser checked.', array('status' => 400));
+	}
 
 	if ($action === 'abort_pending') {
 		delete_post_meta($id, '_rapier_jxl_pending');
@@ -887,7 +985,7 @@ function rapier_jxl_handle_file_route(WP_REST_Request $request) {
 		if ($filename === '' || $filename !== $item['jxl'] || substr($filename, -4) !== '.jxl') {
 			return new WP_Error('rapier_jxl_filename', 'Invalid JPEG XL filename.', array('status' => 400));
 		}
-		$bytes = rapier_jxl_read_uploaded_bytes($request);
+		$bytes = $upload;
 		if ($bytes === null || !rapier_jxl_valid_jxl_bytes($bytes, $max_bytes)) {
 			return new WP_Error('rapier_jxl_signature', 'Invalid JPEG XL signature or size.', array('status' => 400));
 		}
@@ -953,7 +1051,7 @@ function rapier_jxl_handle_file_route(WP_REST_Request $request) {
 			return new WP_Error('rapier_jxl_core_pending', 'WordPress is still finishing this upload.', array('status' => 409));
 		}
 
-		if (!$use_space_saver) {
+		if (!$use_space_saver || rapier_jxl_cut_webp($loc['dir'], $state['items'])) {
 			$state['complete'] = true;
 			$meta['rapier_jxl'] = $state;
 			rapier_jxl_save_metadata_internal($id, $meta);
@@ -1009,7 +1107,7 @@ function rapier_jxl_handle_file_route(WP_REST_Request $request) {
 			$fallback_h = $fb_raster['height'];
 			$fallback_sha = hash('sha256', $fb_bytes);
 		} else {
-			$uploaded = rapier_jxl_read_uploaded_bytes($request);
+			$uploaded = $upload;
 			$raster = $uploaded !== null ? rapier_jxl_valid_raster_bytes($uploaded, $max_bytes) : null;
 			if (!$raster) {
 				return new WP_Error('rapier_jxl_fb_invalid', 'Valid decodable JPEG or PNG fallback image required.', array('status' => 400));
@@ -1019,6 +1117,9 @@ function rapier_jxl_handle_file_route(WP_REST_Request $request) {
 			$candidate_name = rapier_jxl_safe_filename($fb_stem . '.' . $ext);
 			if ($candidate_name === '') {
 				return new WP_Error('rapier_jxl_fb_write', 'Invalid fallback filename.', array('status' => 400));
+			}
+			if ($candidate_name !== $fb_item['file']) {
+				$candidate_name = rapier_jxl_free_name($loc['dir'], $candidate_name);
 			}
 			$target_fb_path = $loc['dir'] . '/' . $candidate_name;
 			if ($candidate_name === $fb_item['file'] && is_file($target_fb_path)) {
@@ -1152,7 +1253,7 @@ function rapier_jxl_handle_file_route(WP_REST_Request $request) {
 			return new WP_Error('rapier_jxl_key', 'Unknown image size key.', array('status' => 400));
 		}
 		$item = $state['items'][$key];
-		$bytes = rapier_jxl_read_uploaded_bytes($request);
+		$bytes = $upload;
 		$raster = $bytes !== null ? rapier_jxl_valid_raster_bytes($bytes, $max_bytes) : null;
 		if (!$raster) {
 			return new WP_Error('rapier_jxl_restore_invalid', 'Restored file must be a valid decodable JPEG or PNG.', array('status' => 400));
@@ -1167,6 +1268,16 @@ function rapier_jxl_handle_file_route(WP_REST_Request $request) {
 			$ext = $raster['mime'] === 'image/png' ? 'png' : 'jpg';
 			$stem = pathinfo($item['file'], PATHINFO_FILENAME);
 			$target_name = rapier_jxl_safe_filename($stem . '.' . $ext);
+		}
+
+		if ($target_name !== '') {
+			$ours = array($item['jxl']);
+			foreach (array(isset($state['fallback_file']) ? $state['fallback_file'] : '', isset($item['restored_file']) ? $item['restored_file'] : '') as $own) {
+				if ($own !== '') {
+					array_push($ours, $own, $own . '.jxl');
+				}
+			}
+			$target_name = rapier_jxl_free_name($loc['dir'], $target_name, $ours);
 		}
 
 		if ($target_name === '' || !rapier_jxl_write_atomic($loc['dir'], $target_name, $bytes)) {

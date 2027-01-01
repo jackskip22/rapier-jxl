@@ -58,8 +58,7 @@ export async function svgJxl(input, options = {}) {
         ...(report && { onProgress: fraction => report((count + from + fraction * part) / total) }) },
         gpu = webgpu !== undefined && { webgpu };
       if (route === 'quality') {
-        const side = Math.max(size[0], size[1]);
-        return { out: await captureCall(blob, { ...job, fidelity: { quality: Math.max(1, quality * 100) }, photoRects: [{ x: 0, y: 0, width: side, height: side }] }) };
+        return { out: await captureCall(blob, { ...job, fidelity: { quality: Math.max(1, quality * 100) } }) };
       }
       if (route === 'jpeg') { if (webgpu === 'required') throw Object.assign(new Error('webgpu: WebAssembly only'), { code: 'JXL_WEBGPU' }); return { out: await (await jpegModule()).recompress(p.bytes, job) }; }
       let reader;

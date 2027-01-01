@@ -36,14 +36,16 @@ element.innerHTML = `<picture>
 `hero` is the JPEG XL file's URL (with `output.publicPath`). `original` is the original's, through the build's own rule
 for images.
 
+The default is High, quality 85. Set `fidelity: {quality: 75}` (Medium) for smaller files, `{quality: 90}` (Very high) for more, or `'exact'` for every pixel.
+
 ## Options
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `fidelity` | `{quality: 90}` | As rapier-jxl's `encode`, for PNG files: `'exact'` or `{quality}` from 1 to 100. JPEGs without `read` stay exact. |
+| `fidelity` | `{quality: 85}` | As rapier-jxl's `encode`, for PNG files: `'exact'` or `{quality}` from 1 to 100. JPEGs without `read` stay exact. |
 | `effort` | `3` | 1 (fastest) to 9 (smallest). |
 | `beside` | `false` | `true` writes a `.jxl` beside every JPEG and PNG the build emits (`a1b2.jpg` gets `a1b2.jxl`), for a server that picks by `Accept: image/jxl`. A RegExp limits it to the names that match. |
-| `read` | none | `(bytes, file) => ({width, height, data})`: decodes any source. JPEGs are then encoded at `fidelity`. |
+| `read` | none | `(bytes, file) => ({width, height, data})`: decodes any source. JPEGs are then encoded at `fidelity`. The date, camera and place do not come along. |
 | `cache` | `true` | Keeps each file in `node_modules/.cache/rapier-jxl`, keyed by the source, these options and the rapier-jxl version. |
 
 Use either `beside` or `?jxl` for a given file. Each writes its own copy.

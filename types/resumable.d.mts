@@ -1,6 +1,6 @@
 import type {capture} from './capture.mjs';
 import type {capture as captureComplete, CaptureCompleteOptions} from './capture-complete.mjs';
-import type {recompress, restore, RecompressOptions} from './jpeg.mjs';
+import type {recompress, restore, RecompressOptions, RestoreOptions} from './jpeg.mjs';
 import type * as root from './max.mjs';
 import type * as upload from './upload.mjs';
 import type {Bytes, CaptureOptions, JobOptions, Pixels} from './types.mjs';
@@ -61,14 +61,14 @@ export interface Checkpoint {
 type Uploads = typeof root.encode | typeof root.fit | typeof root.variants | typeof upload.encode | typeof upload.fit | typeof upload.variants;
 export type ResumableOperation = typeof capture | typeof captureComplete | typeof recompress | typeof restore | typeof verify | Uploads;
 
-type OptionKeys = keyof CaptureOptions | keyof RecompressOptions;
+type OptionKeys = keyof CaptureOptions | keyof RecompressOptions | keyof RestoreOptions;
 type SavedOptions<Options, Keys extends keyof Options> = Readonly<Pick<Options, Keys>> & {
   readonly [K in Exclude<OptionKeys, Keys>]?: never;
 };
 export type ResumableCaptureOptions = SavedOptions<CaptureOptions, 'fidelity' | 'effort'>;
 export type ResumableCaptureCompleteOptions = Saved<CaptureCompleteOptions, 'fidelity' | 'effort' | 'exactRects' | 'photoRects' | 'textComplete' | 'maxPixels'>;
 export type ResumableJPEGOptions = SavedOptions<RecompressOptions, 'effort' | 'maxPixels' | 'gainMap'>;
-export type ResumableRestoreOptions = SavedOptions<JobOptions, 'maxPixels'>;
+export type ResumableRestoreOptions = SavedOptions<RestoreOptions, 'maxPixels' | 'partial'>;
 type StoredResult<Result> = Result extends {readonly bytes: Bytes} ? Omit<Result, 'bytes'> & {readonly bytes?: never; readonly verification?: never} : never;
 export interface ResumableVerificationOptions {
   readonly result: StoredResult<ImageResult>;

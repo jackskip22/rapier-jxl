@@ -58,7 +58,7 @@ async function convert(file, roundTrip) {
       if (actual !== expected || restored.byteLength !== file.size) throw failure('JXL_VERIFY', 'The restored JPEG differs from the original.');
       checked = `\nRestored SHA-256 matches: ${actual}`;
     } else {
-      output = bytes(await encode(file, {effort: 3, fidelity: {quality: 80}, onProgress: report('Encoding photo…')}));
+      output = bytes(await encode(file, {effort: 3, onProgress: report('Encoding photo…')}));
     }
     const stem = file.name.replace(/\.[^.]*$/, '').replace(/[\\/]/g, '_') || 'image';
     const converted = new File([output], `${stem}.jxl`, {type: 'image/jxl'});

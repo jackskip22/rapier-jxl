@@ -41,7 +41,7 @@ public final class JXLCodec {
         try await start()
     }
 
-    public func encode(_ data: Data, quality: Double = 80, effort: Int = 3) async throws -> Data {
+    public func encode(_ data: Data, quality: Double = 85, effort: Int = 3) async throws -> Data {
         try await run("encode", data, mime: Self.mime(of: data), quality: quality, effort: effort)
     }
 
@@ -57,7 +57,7 @@ public final class JXLCodec {
         try await run("restore", jxl, mime: "image/jxl")
     }
 
-    public func animate(video: Data, type: String, quality: Double = 80, effort: Int = 3,
+    public func animate(video: Data, type: String, quality: Double = 85, effort: Int = 3,
                         progress: ((Double) -> Void)? = nil) async throws -> Data {
         let name = UUID().uuidString + "." + (UTType(mimeType: type)?.preferredFilenameExtension ?? "mp4")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
@@ -68,7 +68,7 @@ public final class JXLCodec {
         return try await animate(video: url, quality: quality, effort: effort, progress: progress)
     }
 
-    public func animate(video url: URL, quality: Double = 80, effort: Int = 3,
+    public func animate(video url: URL, quality: Double = 85, effort: Int = 3,
                         progress: ((Double) -> Void)? = nil) async throws -> Data {
         try await turn()
         defer { next() }
@@ -125,12 +125,12 @@ public final class JXLCodec {
     private static let stopped = JXLError(code: "JXL_BRIDGE", message: "The page's process stopped; the next call starts a new page.")
     var trace: ((String) -> Void)?
 
-    public func animate(gif: Data, quality: Double = 80, effort: Int = 3, progress: ((Double) -> Void)? = nil) async throws -> Data {
+    public func animate(gif: Data, quality: Double = 85, effort: Int = 3, progress: ((Double) -> Void)? = nil) async throws -> Data {
         try await run("animate", gif, mime: "image/gif", quality: quality, effort: effort, progress: progress)
     }
 
     #if canImport(UIKit)
-    public func encode(_ image: UIImage, quality: Double = 80, effort: Int = 3) async throws -> Data {
+    public func encode(_ image: UIImage, quality: Double = 85, effort: Int = 3) async throws -> Data {
         try await encode(try Self.png(image), quality: quality, effort: effort)
     }
 
@@ -157,7 +157,7 @@ public final class JXLCodec {
     }
 
 
-    private func run(_ op: String, _ input: Data, mime: String, quality: Double = 80, effort: Int = 3,
+    private func run(_ op: String, _ input: Data, mime: String, quality: Double = 85, effort: Int = 3,
                      progress: ((Double) -> Void)? = nil) async throws -> Data {
         try await turn()
         defer { next() }

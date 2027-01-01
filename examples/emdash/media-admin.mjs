@@ -4,7 +4,7 @@ import {Progress} from '@cloudflare/kumo/primitives/progress';
 import {NumberField} from '@cloudflare/kumo/primitives/number-field';
 import {apiFetch} from 'emdash/plugin-utils';
 import {createApi, check, createLibraryClient, createQueue, createSettings, rewriteAndRead, workerResult} from './admin-work.mjs';
-import {DEFAULTS, VERSION} from './media-settings.mjs';
+import {DEFAULTS, VERSION, deliverable} from './media-settings.mjs';
 import {deliveryWidths} from './deliver.mjs';
 import {originalResponse} from './read-all.mjs';
 import {WORDS, words} from './media-words.mjs';
@@ -182,7 +182,7 @@ async function browserConvert(item, selected, signal, update, widthsOnly = false
   const made = await workerResult(() => new Worker(new URL('./media-worker.mjs', import.meta.url), {type: 'module'}),
     {file, settings: workerSettings, archiveOriginals, ...(deliveryOnly && {deliveryOnly: true}), ...(widthsOnly && {widthsOnly: true, main})},
     {signal, progress: progress => update({progress: Math.max(0, Math.min(1, progress))})});
-  if (deliveryOnly && [made.result, ...made.copies].some(result => result?.meetsTarget && result.browserVerification?.verified !== true))
+  if (deliveryOnly && [made.result, ...made.copies].some(result => result?.meetsTarget && !deliverable(result.browserVerification)))
     throw Object.assign(new Error("delivery: verify original/candidate"), {code: 'JXL_INPUT'});
   const bound = {...item, generation: captured.generation, deliveryRevision: captured.deliveryRevision};
   let original;
