@@ -9,8 +9,8 @@ JPEG XL for websites, servers and apps
 
 - **Screenshots:** text is kept exact from quality 90 while surrounding images are still compressed.
 - **JPEGs:** about 18% smaller, lossless, and the original JPEG can be restored from the .JXL file.
-- **GIFs and videos:** animated JPEG XL with every frame at its time.
-- **Photos:** at the same look 38–42% smaller than JPEG, 33–40% smaller than WebP and 18–24% smaller than AVIF.
+- **GIFs & Videos:** turned into animated JPEG XL files with much better quality and much smaller file sizes than GIF.
+- **Photos:** 38–42% smaller than JPEG for the same quality, 33–40% smaller than WebP and 18–24% smaller than AVIF.
 - **Compared to the reference encoder:** 14–17% smaller than libjxl's best lossy encoding at the same SSIMULACRA 2 score, in less processor time.
 - **Lossless:** 1.5% smaller than libjxl's maximum (Effort 11) and about 16 times faster.
 
