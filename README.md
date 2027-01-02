@@ -7,7 +7,7 @@
 
 Small, fast JPEG XL for websites, servers and apps
 
-- **Screenshots:** text is automatically kept exact from quality 90 and surrounding images are still compressed. Use the [SnapDOM](https://snapdom.dev/plugins/jxl/) Official JPEG XL Plugin for fast screenshots with the rapier-jxl Complete Capture module.
+- **Screenshots:** text is automatically kept exact from quality 90, while surrounding images are still compressed. Use the [SnapDOM](https://snapdom.dev/plugins/jxl/) Official JPEG XL Plugin for fast screenshots with the rapier-jxl Complete Capture module.
 - **JPEGs:** about 18% smaller, lossless, and the original JPEG can be restored from the .JXL file.
 - **GIFs & Videos:** turned into animated JPEG XL files with much better quality and much smaller file sizes than GIF.
 - **Photos:** 38–42% smaller than JPEG for the same quality, 33–40% smaller than WebP and 18–24% smaller than AVIF.
